@@ -20,7 +20,13 @@
    - Full competition lifecycle (`draft → scheduled → active → paused → completed → archived`), single-active conflict guard, eligibility modes (`all_active`, `selected_groups`, `selected_students`), configurable Khatm/group/participation targets, private sequential Khatm leaderboard, preserved historical snapshots, immutable audit log.
 10. **Phase 6.5 — Prize Tiers & Competition Rules (`/admin/competition`)** ✅
     - Prize CRUD, reorder, toggle, reassignment, visual Darul Hasanath prize preview, duplicate prevention, configurable tie-breaking policies, tie review/resolution, winner finalization snapshots, authorized corrections, and immutable audit trail.
-11. **Phase 6.6 — Reports, Exports & Institutional Dashboard Polish** *(Next — Not Started)*
-    - Printable/exportable private leaderboard & institutional competition reports.
-12. **Phase 7 — Supabase Integration & Production Hardening** *(Not Started)*
-    - Replace mock providers with Supabase Auth + PostgreSQL + atomic RPC + strict RLS; remove `src/data/devAccounts.ts`.
+11. **Phase 6.6 — Leaderboard, Reports & Exports (`/admin/competition`)** ✅
+    - Private individual & group leaderboards, filters, winner presentation, Student Performance Inspector, Recharts charts, formula-safe CSV, Excel (`.xlsx`), and multi-page PDF exports.
+12. **Phase 6.7 — Super Admin Management (`/admin/system`)** ✅
+    - `super_admin`-only dashboard, administrator account management with last-active Super Admin protection, role boundaries, and unified global audit viewer.
+13. **Phase 6.8 — System Settings & Global Audit (`/admin/system/settings`)** ✅
+    - Super Admin settings console (Institution, Competition Defaults, Account Security with live session TTL, Application Prefs), confirmation dialogs, System Activity Monitor, and CSV/XLSX/PDF global audit exports.
+14. **Phase 6.9 — Complete System Verification & Performance** ✅
+    - Route-based code splitting, Rollup `manualChunks`, full 12-suite verification, security & RBAC review, and updated final documentation.
+15. **Phase 7 — Supabase Integration & Production Hardening** *(Not Started)*
+    - Replace mock providers with Supabase Auth + PostgreSQL + atomic RPC + strict RLS; remove `src/data/devAccounts.ts`; resolve `xlsx` advisory and add Unicode/Arabic PDF support if needed.

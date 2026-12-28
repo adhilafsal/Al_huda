@@ -78,7 +78,7 @@ export function QuranToolbar({
               className={[
                 'px-3 py-1.5 rounded-[8px] text-xs font-semibold capitalize transition-colors cursor-pointer',
                 mode === item
-                  ? 'bg-primary text-white shadow-[0_1px_3px_rgba(62,138,99,0.28)]'
+                  ? 'bg-primary text-white shadow-[0_1px_3px_rgba(209,99,55,0.28)]'
                   : 'text-ink-secondary hover:text-ink',
               ].join(' ')}
             >

@@ -1,4 +1,5 @@
 import { stripDevPassword } from '../../data/devAccounts';
+import { getSystemSettingsSync } from '../../modules/system/services/systemSettingsService';
 import type { AuthIdentityMapping, AuthResult, AuthSession, LoginCredentials } from '../../types';
 import type { IAuthService } from '../interfaces';
 import { removeStorage, readStorage, writeStorage } from '../storage';
@@ -26,7 +27,14 @@ export interface MockAuthOptions {
 
 export function createMockAuthService(options: MockAuthOptions = {}): IAuthService {
   const latencyMs = options.latencyMs ?? 280;
-  const sessionTtlMs = options.sessionTtlMs ?? DEFAULT_SESSION_TTL_MS;
+  const fixedSessionTtlMs = options.sessionTtlMs;
+
+  const resolveSessionTtlMs = () => {
+    if (fixedSessionTtlMs !== undefined) return fixedSessionTtlMs;
+    const configuredHours = getSystemSettingsSync().accountSecurity.sessionDurationHours;
+    const safeHours = Math.max(1, Math.min(24, configuredHours || 8));
+    return safeHours * 60 * 60 * 1000;
+  };
 
   const delay = () =>
     latencyMs > 0 ? new Promise((resolve) => setTimeout(resolve, latencyMs)) : Promise.resolve();
@@ -79,7 +87,7 @@ export function createMockAuthService(options: MockAuthOptions = {}): IAuthServi
         user: updatedUser ?? stripDevPassword(record),
         token: createSimulatedToken(),
         issuedAt: now.toISOString(),
-        expiresAt: new Date(now.getTime() + sessionTtlMs).toISOString(),
+        expiresAt: new Date(now.getTime() + resolveSessionTtlMs()).toISOString(),
         provider: 'mock',
       };
 

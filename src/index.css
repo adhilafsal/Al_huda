@@ -7,29 +7,29 @@
 
 :root {
   /* Surfaces & Backgrounds */
-  --color-canvas: #f3f5f0;
-  --color-canvas-subtle: #ecefe9;
+  --color-canvas: #fdf5f2;
+  --color-canvas-subtle: #f6ebe6;
   --color-surface: #ffffff;
-  --color-surface-tinted: #eaf1ec;
-  --color-surface-inset: #f4f6f3;
-  --color-surface-hover: #f0f3ee;
+  --color-surface-tinted: #f9ebe5;
+  --color-surface-inset: #f7f0ec;
+  --color-surface-hover: #f2e5de;
 
   /* Borders */
-  --color-border: #e4e9e2;
-  --color-border-strong: #d3dbd1;
-  --color-border-focus: #3e8a63;
+  --color-border: #ece0d9;
+  --color-border-strong: #ddccc2;
+  --color-border-focus: #d16337;
 
   /* Primary — Muted Emerald Green */
-  --color-primary: #3e8a63;
-  --color-primary-hover: #337453;
-  --color-primary-active: #2a6045;
-  --color-primary-soft: #e6f2ea;
+  --color-primary: #d16337;
+  --color-primary-hover: #b95229;
+  --color-primary-active: #9f4420;
+  --color-primary-soft: #fae9e2;
   --color-primary-contrast: #ffffff;
 
   /* Secondary — Sage Green */
-  --color-secondary: #68a080;
-  --color-secondary-soft: #edf4ef;
-  --color-secondary-muted: #8cb09a;
+  --color-secondary: #e08a65;
+  --color-secondary-soft: #f9eee9;
+  --color-secondary-muted: #e5b39c;
 
   /* Supporting Accents (Matched to QuranZen stat badges) */
   --color-accent-blue: #527e9d;
@@ -42,9 +42,9 @@
   --color-accent-danger-soft: #faeae8;
 
   /* Typography */
-  --color-text: #1c2620;
-  --color-text-secondary: #5d6a62;
-  --color-text-muted: #839087;
+  --color-text: #261f1c;
+  --color-text-secondary: #5f524c;
+  --color-text-muted: #8b7c75;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-arabic: 'Amiri', 'Traditional Arabic', Georgia, serif;
 
@@ -57,10 +57,10 @@
   --radius-pill: 9999px;
 
   /* Elevation — Soft & Serene */
-  --shadow-card: 0 1px 2px rgba(28, 38, 32, 0.03), 0 4px 16px -4px rgba(28, 38, 32, 0.04);
-  --shadow-card-hover: 0 4px 20px -6px rgba(28, 38, 32, 0.08);
-  --shadow-control: 0 1px 2px rgba(28, 38, 32, 0.04);
-  --shadow-primary: 0 2px 8px -2px rgba(62, 138, 99, 0.35);
+  --shadow-card: 0 1px 2px rgba(38, 31, 28, 0.03), 0 4px 16px -4px rgba(38, 31, 28, 0.04);
+  --shadow-card-hover: 0 4px 20px -6px rgba(38, 31, 28, 0.08);
+  --shadow-control: 0 1px 2px rgba(38, 31, 28, 0.04);
+  --shadow-primary: 0 2px 8px -2px rgba(209, 99, 55, 0.35);
 
   /* Motion */
   --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);

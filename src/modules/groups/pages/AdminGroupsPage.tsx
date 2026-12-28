@@ -194,7 +194,7 @@ export function AdminGroupsPage() {
       {feedback && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-[12px] bg-primary-soft border border-[#cde3d4] px-4 py-2.5 text-xs font-medium text-primary"
+          className="flex items-center gap-2 rounded-[12px] bg-primary-soft border border-[#f0cec0] px-4 py-2.5 text-xs font-medium text-primary"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{feedback}</span>

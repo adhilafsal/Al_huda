@@ -33,18 +33,18 @@ import {
 } from '../components/ui';
 
 const colorSwatches = [
-  { name: 'Canvas Ivory', token: '--color-canvas', hex: '#F3F5F0' },
+  { name: 'Canvas Ivory', token: '--color-canvas', hex: '#FDF5F2' },
   { name: 'Surface White', token: '--color-surface', hex: '#FFFFFF', bordered: true },
-  { name: 'Surface Tinted', token: '--color-surface-tinted', hex: '#EAF1EC' },
+  { name: 'Surface Tinted', token: '--color-surface-tinted', hex: '#F9EBE5' },
   { name: 'Surface Inset', token: '--color-surface-inset', hex: '#F4F6F3' },
-  { name: 'Primary Emerald', token: '--color-primary', hex: '#3E8A63', lightText: true },
-  { name: 'Secondary Sage', token: '--color-secondary', hex: '#68A080', lightText: true },
+  { name: 'Primary Emerald', token: '--color-primary', hex: '#D16337', lightText: true },
+  { name: 'Secondary Sage', token: '--color-secondary', hex: '#E08A65', lightText: true },
   { name: 'Accent Blue', token: '--color-accent-blue', hex: '#527E9D', lightText: true },
   { name: 'Accent Amber', token: '--color-accent-amber', hex: '#C9854C', lightText: true },
   { name: 'Accent Violet', token: '--color-accent-violet', hex: '#7B6EA6', lightText: true },
-  { name: 'Text Charcoal', token: '--color-text', hex: '#1C2620', lightText: true },
+  { name: 'Text Charcoal', token: '--color-text', hex: '#261F1C', lightText: true },
   { name: 'Text Secondary', token: '--color-text-secondary', hex: '#5D6A62', lightText: true },
-  { name: 'Text Muted', token: '--color-text-muted', hex: '#839087', lightText: true },
+  { name: 'Text Muted', token: '--color-text-muted', hex: '#8b7c75', lightText: true },
 ];
 
 export function DesignSystemPage() {

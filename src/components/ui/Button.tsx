@@ -19,7 +19,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   secondary:
     'bg-secondary-soft text-primary hover:bg-primary-soft active:bg-[#d9eadd] border border-[#dce8e0]',
   outline:
-    'bg-surface text-ink hover:bg-surface-hover active:bg-canvas-subtle border border-border-strong shadow-[0_1px_2px_rgba(28,38,32,0.03)]',
+    'bg-surface text-ink hover:bg-surface-hover active:bg-canvas-subtle border border-border-strong shadow-[0_1px_2px_rgba(38,31,28,0.03)]',
   ghost: 'bg-transparent text-ink-secondary hover:bg-surface-hover hover:text-ink border border-transparent',
   danger:
     'bg-accent-danger-soft text-accent-danger hover:bg-[#f5dbd8] border border-[#ecc9c5]',

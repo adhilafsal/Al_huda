@@ -168,7 +168,7 @@ export function RecordDetailModal({
               </div>
             </div>
 
-            <div className="rounded-[12px] bg-surface-tinted border border-[#dbe7de] p-3.5">
+            <div className="rounded-[12px] bg-surface-tinted border border-[#f2dcd3] p-3.5">
               <div className="text-[11px] font-medium text-ink-secondary">Reading Volume</div>
               <div className="text-xl font-bold text-primary mt-0.5 tabular-nums">
                 {record.totalAyahs} {record.totalAyahs === 1 ? 'ayah' : 'ayahs'}

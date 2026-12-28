@@ -57,7 +57,7 @@ export function ProgressBar({
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
-        className={`w-full rounded-full bg-[#e3e9e4] overflow-hidden ${sizeClasses[size]}`}
+        className={`w-full rounded-full bg-[#efe3dd] overflow-hidden ${sizeClasses[size]}`}
       >
         <div
           className={`h-full rounded-full transition-all duration-500 ease-out ${resolveBarColor(tone, pct)}`}

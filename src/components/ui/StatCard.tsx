@@ -38,7 +38,7 @@ export function StatCard({
     return (
       <div
         className={[
-          'rounded-[18px] bg-surface-tinted border border-[#dbe7de] card-shadow p-4.5',
+          'rounded-[18px] bg-surface-tinted border border-[#f2dcd3] card-shadow p-4.5',
           'flex flex-col justify-between min-h-[112px]',
           className,
         ]

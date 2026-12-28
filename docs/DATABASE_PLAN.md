@@ -21,9 +21,14 @@ Supabase is **not connected** in Phase 3. This document aligns the Phase 2 Auth 
 - `khatm_cycles`: `id uuid pk`, `student_id uuid fk references profiles(id)`, `khatm_number int`, `status enum('completed','in_progress')`, `start_date date`, `completion_date timestamptz`, `ayahs_completed int`, `recitation_record_ids uuid[]`, `unique(student_id, khatm_number)`
   *(Always deterministically reproducible from `recitation_logs` where `flag != 'excluded'` in canonical order `1:1 → 114:6`.)*
 
-### 5. Competitions & Leaderboard (Admin-Only)
-- `competitions`: `id uuid pk`, `title text`, `description text`, `start_date date`, `end_date date`, `target_khatams int`, `status text`, `created_by uuid references profiles(id)`
-- `competition_participants`: `competition_id uuid fk`, `student_id uuid fk`, `joined_at timestamptz`
+### 5. Competitions, Prizes, Groups & System Audit (Admin-Only / Super Admin)
+- `student_groups`: `id uuid pk`, `name text unique`, `description text`, `status text`, `created_at timestamptz`
+- `competitions`: `id uuid pk`, `name text`, `description text`, `year int`, `start_date date`, `end_date date`, `time_zone text`, `status text`, `participation_mode text`, `individual_khatm_target int`, `group_khatm_target int`, `participation_target_percent int`, `rules text`, `final_results_snapshot jsonb`, `created_at timestamptz`
+- `prize_tiers`: `id uuid pk`, `competition_id uuid fk references competitions(id)`, `name text`, `position int`, `winner_category text`, `prize_type text`, `prize_value text`, `is_special_recognition boolean`, `is_active boolean`
+- `competition_rules`: `competition_id uuid pk references competitions(id)`, `tie_break_policy text`, `prize_eligibility_rule text`, `require_min_completed_khatms int`, `finalization_conditions text`
+- `finalized_competition_results`: `competition_id uuid pk references competitions(id)`, `snapshot jsonb`, `finalized_by uuid`, `finalized_at timestamptz`, `correction_count int`
+- `system_settings`: `id int pk`, `institution jsonb`, `competition_defaults jsonb`, `account_security jsonb`, `application jsonb`, `updated_at timestamptz`
+- `global_audit_logs`: `id uuid pk`, `source text`, `action text`, `target text`, `actor_id uuid`, `actor_role text`, `previous_summary text`, `new_summary text`, `reason text`, `timestamp timestamptz` *(append-only immutable)*
 
 ## Security Requirements (RLS)
 - Students can read/write only their own `reader_preferences`, `last_opened_positions`, `bookmarks`, and insert/edit/delete their own non-excluded `recitation_logs` (`flag` defaults to `'normal'` and cannot be changed by students).

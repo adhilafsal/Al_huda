@@ -76,34 +76,34 @@ export function AnalyticsPage() {
         <div className="h-[300px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={dailyAnalytics} margin={{ top: 12, right: 12, left: -16, bottom: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e4e9e2" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#ece0d9" vertical={false} />
               <XAxis
                 dataKey="day"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: '#839087', fontSize: 12 }}
+                tick={{ fill: '#8b7c75', fontSize: 12 }}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: '#839087', fontSize: 12 }}
+                tick={{ fill: '#8b7c75', fontSize: 12 }}
               />
               <Tooltip
-                cursor={{ fill: '#f3f5f0' }}
+                cursor={{ fill: '#fdf5f2' }}
                 contentStyle={{
                   backgroundColor: '#ffffff',
-                  borderColor: '#e4e9e2',
+                  borderColor: '#ece0d9',
                   borderRadius: 12,
-                  boxShadow: '0 4px 16px -4px rgba(28,38,32,0.08)',
+                  boxShadow: '0 4px 16px -4px rgba(38,31,28,0.08)',
                   fontSize: 12,
                 }}
               />
               <ReferenceLine
                 y={stats?.dailyGoalAyahs ?? 120}
-                stroke="#68a080"
+                stroke="#e08a65"
                 strokeDasharray="4 4"
               />
-              <Bar dataKey="ayahs" name="Ayahs Read" fill="#3e8a63" radius={[8, 8, 0, 0]} maxBarSize={44} />
+              <Bar dataKey="ayahs" name="Ayahs Read" fill="#d16337" radius={[8, 8, 0, 0]} maxBarSize={44} />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -215,7 +215,7 @@ export function RulesManagementPanel({
       </Card>
 
       {/* Pre-Activation Review Summary */}
-      <Card className="lg:col-span-2 bg-surface-tinted border-[#dbe7de]">
+      <Card className="lg:col-span-2 bg-surface-tinted border-[#f2dcd3]">
         <CardHeader>
           <div>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -229,7 +229,7 @@ export function RulesManagementPanel({
           <Badge variant="emerald">Darul Hasanath</Badge>
         </CardHeader>
 
-        <dl className="divide-y divide-[#d8e5dc] text-xs">
+        <dl className="divide-y divide-[#efd9d0] text-xs">
           {summaryItems.map((item) => (
             <div key={item.label} className="py-2.5 space-y-0.5">
               <dt className="font-semibold text-ink-secondary">{item.label}</dt>

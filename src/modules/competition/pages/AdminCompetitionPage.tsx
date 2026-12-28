@@ -40,7 +40,9 @@ import { services } from '../../../services';
 import type { UserAccount } from '../../../types';
 import { groupService, type StudentGroup } from '../../groups';
 import { useQuranMetadata } from '../../quran';
+import { LeaderboardPanel } from '../components/LeaderboardPanel';
 import { PrizeManagementPanel } from '../components/PrizeManagementPanel';
+import { ReportsExportPanel } from '../components/ReportsExportPanel';
 import { RulesManagementPanel } from '../components/RulesManagementPanel';
 import { WinnerFinalizationPanel } from '../components/WinnerFinalizationPanel';
 import { competitionManagementService } from '../services/competitionManagementService';
@@ -116,9 +118,9 @@ export function AdminCompetitionPage() {
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [activeTab, setActiveTab] = useState<'competitions' | 'prizes' | 'rules' | 'winners'>(
-    'competitions',
-  );
+  const [activeTab, setActiveTab] = useState<
+    'competitions' | 'leaderboard' | 'prizes' | 'rules' | 'winners' | 'reports'
+  >('competitions');
   const [managedCompId, setManagedCompId] = useState<string>('');
   const [prizes, setPrizes] = useState<PrizeTier[]>([]);
   const [rulesConfig, setRulesConfig] = useState<CompetitionRulesConfig | null>(null);
@@ -512,7 +514,7 @@ export function AdminCompetitionPage() {
           className={[
             'flex items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-sm font-medium',
             feedback.type === 'success'
-              ? 'border-[#cde3d4] bg-primary-soft text-primary'
+              ? 'border-[#f0cec0] bg-primary-soft text-primary'
               : 'border-[#ecc9c5] bg-accent-danger-soft text-accent-danger',
           ].join(' ')}
         >
@@ -529,7 +531,7 @@ export function AdminCompetitionPage() {
       )}
 
       {/* Privacy & Institutional Banner */}
-      <Card padding="sm" className="bg-surface-tinted border-[#dbe7de]">
+      <Card padding="sm" className="bg-surface-tinted border-[#f2dcd3]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-sm text-ink-secondary">
             <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
@@ -549,9 +551,11 @@ export function AdminCompetitionPage() {
           {(
             [
               { id: 'competitions', label: 'Competitions' },
+              { id: 'leaderboard', label: 'Leaderboard' },
               { id: 'prizes', label: 'Prizes & Preview' },
               { id: 'rules', label: 'Rules & Summary' },
               { id: 'winners', label: 'Winners & Finalization' },
+              { id: 'reports', label: 'Reports & Exports' },
             ] as const
           ).map((tab) => (
             <button
@@ -584,6 +588,33 @@ export function AdminCompetitionPage() {
           </div>
         )}
       </div>
+
+      {activeTab === 'leaderboard' && managedCompetition && rulesConfig && (
+        <LeaderboardPanel
+          competition={managedCompetition}
+          rules={rulesConfig}
+          prizes={prizes}
+          tieResolutions={tieResolutions}
+          finalizedResults={finalizedResults}
+          allStudents={students}
+          allRecords={records}
+          engine={engine}
+        />
+      )}
+
+      {activeTab === 'reports' && managedCompetition && rulesConfig && (
+        <ReportsExportPanel
+          competition={managedCompetition}
+          allCompetitions={competitions}
+          rules={rulesConfig}
+          prizes={prizes}
+          tieResolutions={tieResolutions}
+          finalizedResults={finalizedResults}
+          allStudents={students}
+          allRecords={records}
+          engine={engine}
+        />
+      )}
 
       {activeTab === 'prizes' && managedCompetition && actor && (
         <PrizeManagementPanel
@@ -812,7 +843,7 @@ export function AdminCompetitionPage() {
                       </div>
                       <div className="text-[11px] font-medium text-ink-muted">Participants</div>
                     </div>
-                    <div className="rounded-[12px] bg-primary-soft px-3.5 py-2.5 text-center border border-[#cde3d4]">
+                    <div className="rounded-[12px] bg-primary-soft px-3.5 py-2.5 text-center border border-[#f0cec0]">
                       <div className="text-lg font-bold text-primary tabular-nums">
                         {displayKhatms}
                       </div>
@@ -1228,7 +1259,7 @@ export function AdminCompetitionPage() {
 
             {/* Target Progress Summary */}
             {detailMetrics && !detailCompetition.finalResultsSnapshot && (
-              <Card padding="sm" className="bg-surface-tinted border-[#dbe7de]">
+              <Card padding="sm" className="bg-surface-tinted border-[#f2dcd3]">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <span className="text-xs font-semibold text-ink">
                     Individual Target Achievement ({detailMetrics.studentsMeetingTarget} /{' '}

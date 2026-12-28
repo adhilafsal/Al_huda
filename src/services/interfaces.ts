@@ -7,6 +7,7 @@ import type {
   AuthSession,
   Bookmark,
   Competition,
+  CreateAdminInput,
   CreateBookmarkInput,
   CreateRecitationLogInput,
   CreateStudentInput,
@@ -18,6 +19,7 @@ import type {
   RecitationLog,
   StudentProfile,
   SurahProgress,
+  UpdateAdminInput,
   UpdateStudentInput,
   UserAccount,
   UserRole,
@@ -71,6 +73,25 @@ export interface IAccountService {
     fileName: string,
   ): Promise<void>;
   listAccountAuditLogs(accountId?: string): Promise<AccountAuditLog[]>;
+  // Phase 6.7 — Super Admin ONLY operations
+  createAdminAccount(input: CreateAdminInput, actor: AccountActorContext): Promise<UserAccount>;
+  updateAdminAccount(
+    id: string,
+    input: UpdateAdminInput,
+    actor: AccountActorContext,
+  ): Promise<UserAccount>;
+  changeAdminAccountStatus(
+    id: string,
+    status: AccountStatus,
+    actor: AccountActorContext,
+    reason?: string,
+  ): Promise<UserAccount>;
+  resetAdminPassword(
+    id: string,
+    newPassword: string,
+    actor: AccountActorContext,
+    reason?: string,
+  ): Promise<void>;
 }
 
 export interface IProfileService {

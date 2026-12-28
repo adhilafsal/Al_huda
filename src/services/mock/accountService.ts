@@ -9,7 +9,9 @@ import type {
   AccountAuditAction,
   AccountAuditLog,
   AccountStatus,
+  CreateAdminInput,
   CreateStudentInput,
+  UpdateAdminInput,
   UpdateStudentInput,
   UserAccount,
   UserRole,
@@ -54,6 +56,18 @@ function assertAdminActor(actor: AccountActorContext): void {
   if (actor.actorRole !== 'admin' && actor.actorRole !== 'super_admin') {
     throw new Error('Unauthorized: Only administrators may manage student accounts.');
   }
+}
+
+function assertSuperAdminActor(actor: AccountActorContext): void {
+  if (actor.actorRole !== 'super_admin') {
+    throw new Error('Unauthorized: Only Super Administrators may manage administrator accounts.');
+  }
+}
+
+function countActiveSuperAdmins(records: DevAccountRecord[], excludingId?: string): number {
+  return records.filter(
+    (r) => r.role === 'super_admin' && r.status === 'active' && r.id !== excludingId,
+  ).length;
 }
 
 function makeInitials(fullName: string): string {
@@ -371,5 +385,224 @@ export const mockAccountService: IAccountService = {
     return [...filtered].sort(
       (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
     );
+  },
+
+  async createAdminAccount(
+    input: CreateAdminInput,
+    actor: AccountActorContext,
+  ): Promise<UserAccount> {
+    assertSuperAdminActor(actor);
+
+    const fullName = input.fullName.trim();
+    const username = input.username.trim().toLowerCase();
+    const groupName = input.groupName?.trim() || 'Darul Hasanath Administration';
+    const status: AccountStatus = input.status ?? 'active';
+    const password = input.initialPassword.trim();
+
+    if (!fullName) throw new Error('Full name is required.');
+    if (!username || !/^[a-z0-9._-]{3,32}$/.test(username)) {
+      throw new Error(
+        'Username must be 3–32 characters using letters, numbers, dots, underscores, or hyphens.',
+      );
+    }
+    if (password.length < 6) {
+      throw new Error('Initial password must be at least 6 characters.');
+    }
+    if (input.role !== 'admin' && input.role !== 'super_admin') {
+      throw new Error('Administrator role must be admin or super_admin.');
+    }
+
+    const records = loadDevAccountRecords();
+    if (records.some((r) => r.username.toLowerCase() === username)) {
+      throw new Error(`Username "@${username}" is already in use.`);
+    }
+
+    const created: DevAccountRecord = {
+      id: `usr-${input.role}-${Date.now().toString(36)}-${Math.floor(Math.random() * 900 + 100)}`,
+      fullName,
+      username,
+      devPassword: password,
+      role: input.role,
+      status,
+      groupName,
+      avatarInitials: makeInitials(fullName),
+      createdAt: new Date().toISOString(),
+    };
+
+    saveDevAccountRecords([...records, created]);
+    const safe = stripDevPassword(created);
+
+    // NEVER log plaintext passwords
+    appendAccountAudit({
+      accountId: safe.id,
+      username: safe.username,
+      action: 'admin_created',
+      newSummary: `${safe.fullName} (@${safe.username}) · Role: ${safe.role} · Status: ${safe.status}`,
+      actorId: actor.actorId,
+      actorName: actor.actorName,
+      actorRole: actor.actorRole,
+      reason: `Provisioned ${safe.role} account.`,
+    });
+
+    return safe;
+  },
+
+  async updateAdminAccount(
+    id: string,
+    input: UpdateAdminInput,
+    actor: AccountActorContext,
+  ): Promise<UserAccount> {
+    assertSuperAdminActor(actor);
+
+    const records = loadDevAccountRecords();
+    const idx = records.findIndex((r) => r.id === id);
+    if (idx === -1) throw new Error(`Administrator account not found: ${id}`);
+
+    const existing = records[idx];
+    if (existing.role !== 'admin' && existing.role !== 'super_admin') {
+      throw new Error('Selected account is not an administrator account.');
+    }
+
+    const fullName = input.fullName.trim();
+    const username = input.username.trim().toLowerCase();
+    const groupName = input.groupName?.trim() || existing.groupName;
+
+    if (!fullName) throw new Error('Full name is required.');
+    if (!username || !/^[a-z0-9._-]{3,32}$/.test(username)) {
+      throw new Error(
+        'Username must be 3–32 characters using letters, numbers, dots, underscores, or hyphens.',
+      );
+    }
+    if (records.some((r) => r.id !== id && r.username.toLowerCase() === username)) {
+      throw new Error(`Username "@${username}" is already in use.`);
+    }
+
+    // Protect the last active Super Admin from demotion
+    if (existing.role === 'super_admin' && input.role !== 'super_admin') {
+      if (existing.status === 'active' && countActiveSuperAdmins(records, existing.id) === 0) {
+        throw new Error('Cannot demote the last active Super Administrator.');
+      }
+    }
+
+    const updated: DevAccountRecord = {
+      ...existing,
+      fullName,
+      username,
+      role: input.role,
+      groupName,
+      avatarInitials: makeInitials(fullName),
+    };
+
+    records[idx] = updated;
+    saveDevAccountRecords(records);
+
+    const safePrev = stripDevPassword(existing);
+    const safeNext = stripDevPassword(updated);
+
+    appendAccountAudit({
+      accountId: safeNext.id,
+      username: safeNext.username,
+      action: 'admin_updated',
+      previousSummary: `${safePrev.fullName} (@${safePrev.username}) · Role: ${safePrev.role}`,
+      newSummary: `${safeNext.fullName} (@${safeNext.username}) · Role: ${safeNext.role}`,
+      actorId: actor.actorId,
+      actorName: actor.actorName,
+      actorRole: actor.actorRole,
+      reason: input.reason?.trim() || 'Administrator profile updated by Super Admin.',
+    });
+
+    return safeNext;
+  },
+
+  async changeAdminAccountStatus(
+    id: string,
+    status: AccountStatus,
+    actor: AccountActorContext,
+    reason?: string,
+  ): Promise<UserAccount> {
+    assertSuperAdminActor(actor);
+
+    const records = loadDevAccountRecords();
+    const idx = records.findIndex((r) => r.id === id);
+    if (idx === -1) throw new Error(`Administrator account not found: ${id}`);
+
+    const existing = records[idx];
+    if (existing.role !== 'admin' && existing.role !== 'super_admin') {
+      throw new Error('Selected account is not an administrator account.');
+    }
+
+    const previousStatus = existing.status;
+    if (previousStatus === status) return stripDevPassword(existing);
+
+    // Protect the last active Super Admin from deactivation or suspension
+    if (existing.role === 'super_admin' && status !== 'active') {
+      if (countActiveSuperAdmins(records, existing.id) === 0) {
+        throw new Error('Cannot deactivate or suspend the last active Super Administrator.');
+      }
+    }
+
+    const updated: DevAccountRecord = { ...existing, status };
+    records[idx] = updated;
+    saveDevAccountRecords(records);
+
+    let action: AccountAuditAction = 'admin_updated';
+    if (status === 'suspended') action = 'suspended';
+    else if (status === 'inactive') action = 'deactivated';
+    else if (status === 'active') {
+      action = previousStatus === 'suspended' ? 'reactivated' : 'activated';
+    }
+
+    appendAccountAudit({
+      accountId: updated.id,
+      username: updated.username,
+      action,
+      previousSummary: `Status: ${previousStatus} (${updated.role})`,
+      newSummary: `Status: ${status} (${updated.role})`,
+      actorId: actor.actorId,
+      actorName: actor.actorName,
+      actorRole: actor.actorRole,
+      reason:
+        reason?.trim() ||
+        `Administrator status changed from ${previousStatus} to ${status}.`,
+    });
+
+    return stripDevPassword(updated);
+  },
+
+  async resetAdminPassword(
+    id: string,
+    newPassword: string,
+    actor: AccountActorContext,
+    reason?: string,
+  ): Promise<void> {
+    assertSuperAdminActor(actor);
+
+    const trimmed = newPassword.trim();
+    if (trimmed.length < 6) {
+      throw new Error('New password must be at least 6 characters.');
+    }
+
+    const records = loadDevAccountRecords();
+    const idx = records.findIndex((r) => r.id === id);
+    if (idx === -1) throw new Error(`Administrator account not found: ${id}`);
+
+    const existing = records[idx];
+    if (existing.role !== 'admin' && existing.role !== 'super_admin') {
+      throw new Error('Selected account is not an administrator account.');
+    }
+
+    records[idx] = { ...existing, devPassword: trimmed };
+    saveDevAccountRecords(records);
+
+    // NEVER log plaintext passwords
+    appendAccountAudit({
+      accountId: existing.id,
+      username: existing.username,
+      action: 'admin_password_reset',
+      actorId: actor.actorId,
+      actorName: actor.actorName,
+      actorRole: actor.actorRole,
+      reason: reason?.trim() || 'Development mock administrator password reset by Super Admin.',
+    });
   },
 };

@@ -266,7 +266,7 @@ export function AdminBulkImportPage() {
           </div>
 
           {fileName && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-surface-tinted border border-[#dbe7de] px-3.5 py-2.5 text-xs">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-surface-tinted border border-[#f2dcd3] px-3.5 py-2.5 text-xs">
               <div className="flex items-center gap-2 min-w-0">
                 <FileSpreadsheet className="w-4 h-4 text-primary shrink-0" />
                 <span className="font-semibold text-ink truncate">{fileName}</span>

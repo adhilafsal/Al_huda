@@ -12,8 +12,31 @@
 | **Phase 6.3** | Student Groups & Account Management (`/admin/groups`) | ✅ Complete | Official `Darul Hasanath` branding, group CRUD, member detail view, single & bulk assign/transfer/remove with confirmation, sequential Khatm group stats, account details modal |
 | **Phase 6.4** | Competition Configuration & Management (`/admin/competition`) | ✅ Complete | Full lifecycle (`draft → scheduled → active → paused → completed → archived`), single-active conflict guard, eligibility modes, Khatm/group/participation targets, private leaderboard, historical snapshots, immutable audit log |
 | **Phase 6.5** | Prize Tiers & Competition Rules (`/admin/competition`) | ✅ Complete | Prize CRUD/reorder/toggle/reassign, 6 prize types, no hardcoded amounts, visual preview, duplicate guards, configurable tie-breaking policies, tie review/resolution, finalized result snapshots, authorized corrections, immutable audit trail |
-| **Phase 6.6** | Reports, Exports & Institutional Dashboard Polish | ⏸ Not Started | Awaiting explicit user approval |
+| **Phase 6.6** | Leaderboard, Reports & Exports (`/admin/competition`) | ✅ Complete | Private individual & group leaderboards, filters, winner standing integration, Student Performance Inspector, Recharts analytics, CSV (CWE-1236 safe), Excel `.xlsx`, and real PDF (`%PDF-1.4`) exports |
+| **Phase 6.7** | Super Admin Management (`/admin/system`) | ✅ Complete | `super_admin`-only dashboard, admin CRUD/status/password reset, last active Super Admin safeguard, role matrix, global read-only audit viewer with 8 filters |
+| **Phase 6.8** | System Settings & Global Audit (`/admin/system/settings`) | ✅ Complete | Institution, competition defaults, account security (live session duration wired to `mockAuthService`), app prefs, confirmation dialogs, activity monitor, CSV/XLSX/PDF audit exports |
+| **Phase 6.9** | Complete System Verification & Performance | ✅ Complete | Route-based code splitting (`React.lazy`), Rollup `manualChunks`, full 12-suite verification, security/RBAC audit, final docs |
 | **Phase 7** | Supabase Integration & Production Hardening | ⏸ Not Started | Awaiting explicit user approval |
+
+## Phase 6.8 & 6.9 Checklist
+- [x] `/admin/system/settings` protected strictly for `super_admin`
+- [x] Live runtime integration: `sessionDurationHours` controls `mockAuthService` login expiry
+- [x] Validation, confirmation dialogs on security edits, persistence across reload, immutable settings audit trail
+- [x] Global Activity Monitor & Global Audit export (CSV CWE-1236 safe, Excel `.xlsx`, PDF `%PDF-1.4`)
+- [x] Route-based code splitting (`React.lazy` + `Suspense`) and `manualChunks` (`vendor-react`, `vendor-charts`, `vendor-xlsx`, `vendor-icons`)
+- [x] Student nav verified strictly 4 primary items (`Journey`, `Read Quran`, `Log Recitation`, `Profile`)
+- [x] All 12 automated test suites, TypeScript strict check, and production build passing
+
+## Phase 6.6 & 6.7 Completion Checklist
+- [x] Private Individual & Group Leaderboard with search, group, eligibility, and sort filters
+- [x] Student Performance Inspector modal with Khatm history, daily activity, records, and individual report export
+- [x] Recharts Daily Activity & Group Khatm analytics charts
+- [x] Formula-safe CSV, native Excel (`.xlsx`), and standards-compliant `%PDF-1.4` exports for all 7 report types
+- [x] Provisional vs finalized winner presentation integrated without overriding snapshots
+- [x] Super Admin console at `/admin/system` strictly limited to `super_admin`
+- [x] Admin account CRUD, status transitions, mock password reset (never logged), and last-active Super Admin safeguard
+- [x] Global read-only audit viewer merging accounts, recitations, competitions, and prizes/rules
+- [x] Automated tests covering all Phase 6.6 & 6.7 scenarios + full regression suites passing
 
 ## Phase 6.5 Prize Tiers & Competition Rules Checklist
 - [x] Prize CRUD, reorder, enable/disable toggle, and reassignment across competitions

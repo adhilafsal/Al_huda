@@ -45,7 +45,10 @@ export type AccountAuditAction =
   | 'group_updated'
   | 'group_assigned'
   | 'group_transferred'
-  | 'group_removed';
+  | 'group_removed'
+  | 'admin_created'
+  | 'admin_updated'
+  | 'admin_password_reset';
 
 export interface AccountAuditLog {
   id: string;
@@ -81,5 +84,22 @@ export interface UpdateStudentInput {
   username: string;
   studentId: string;
   groupName: string;
+  reason?: string;
+}
+
+export interface CreateAdminInput {
+  fullName: string;
+  username: string;
+  role: Extract<UserRole, 'admin' | 'super_admin'>;
+  groupName?: string;
+  status?: AccountStatus;
+  initialPassword: string;
+}
+
+export interface UpdateAdminInput {
+  fullName: string;
+  username: string;
+  role: Extract<UserRole, 'admin' | 'super_admin'>;
+  groupName?: string;
   reason?: string;
 }

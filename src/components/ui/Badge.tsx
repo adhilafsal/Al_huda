@@ -10,8 +10,8 @@ export interface BadgeProps {
 
 const variantClasses: Record<BadgeVariant, string> = {
   neutral: 'bg-surface-inset text-ink-secondary border border-border',
-  emerald: 'bg-primary-soft text-primary border border-[#cde3d4]',
-  sage: 'bg-secondary-soft text-[#3b6e52] border border-[#d6e6db]',
+  emerald: 'bg-primary-soft text-primary border border-[#f0cec0]',
+  sage: 'bg-secondary-soft text-[#a64a26] border border-[#efd6cb]',
   blue: 'bg-accent-blue-soft text-accent-blue border border-[#d3e2ec]',
   amber: 'bg-accent-amber-soft text-[#a66733] border border-[#eedbc9]',
   violet: 'bg-accent-violet-soft text-accent-violet border border-[#dfd8ec]',
@@ -46,9 +46,9 @@ export interface SurahNumberBadgeProps {
 export function SurahNumberBadge({ number, status, className = '' }: SurahNumberBadgeProps) {
   const style =
     status === 'completed'
-      ? 'bg-primary text-white shadow-[0_1px_2px_rgba(62,138,99,0.28)]'
+      ? 'bg-primary text-white shadow-[0_1px_2px_rgba(209,99,55,0.28)]'
       : status === 'in_progress'
-        ? 'bg-[#d9e7dc] text-[#2f6649]'
+        ? 'bg-[#f7e2d9] text-[#9e421e]'
         : 'bg-[#e6ebe6] text-ink-secondary';
 
   return (

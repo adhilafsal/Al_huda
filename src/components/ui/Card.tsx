@@ -11,7 +11,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const variantClasses: Record<CardVariant, string> = {
   default: 'bg-surface border border-border card-shadow',
-  tinted: 'bg-surface-tinted border border-[#dbe7de] card-shadow',
+  tinted: 'bg-surface-tinted border border-[#f2dcd3] card-shadow',
   inset: 'bg-surface-inset border border-border/80',
 };
 

@@ -22,11 +22,12 @@ import {
   ProgressBar,
   ProgressRing,
   StatCard,
+  SurahNumberBadge,
   Tabs,
 } from '../components/ui';
 import { useAppData } from '../context/AppDataContext';
 import { useAuth } from '../context/AuthContext';
-import { getSurahByNumber } from '../data/surahs';
+import { getSurahByNumber, SURAHS } from '../data/surahs';
 import { useStudentProgress } from '../modules/progress';
 
 /**
@@ -48,6 +49,22 @@ export function DashboardPage() {
   }
 
   const nextSurah = getSurahByNumber(seq.nextExpectedSurah);
+
+  // Derive exact per-Surah progress for the active sequential Khatm
+  const recentSurahRows = (() => {
+    let remaining = seq.currentKhatmAyahsCompleted;
+    const rows = SURAHS.map((surah) => {
+      const done = Math.min(surah.ayahCount, Math.max(0, remaining));
+      remaining -= done;
+      const pct = Math.round((done / surah.ayahCount) * 100);
+      const status: 'completed' | 'in_progress' | 'not_started' =
+        done === surah.ayahCount ? 'completed' : done > 0 ? 'in_progress' : 'not_started';
+      return { surah, done, pct, status };
+    });
+    const touched = rows.filter((r) => r.done > 0);
+    if (touched.length === 0) return rows.slice(0, 5);
+    return touched.slice(-5).reverse();
+  })();
 
   const handleShare = async () => {
     const shareText = `Ramadan Quran Tracker: ${seq.completedKhatms} completed Khatm(s) · Khatm #${seq.currentKhatmNumber} (${seq.currentKhatmPercentage}% complete, at Surah ${seq.nextExpectedSurah}:${seq.nextExpectedAyah}).`;
@@ -245,59 +262,47 @@ export function DashboardPage() {
 
         <Card padding="lg" className="lg:col-span-7 flex flex-col">
           <div className="flex items-center justify-between mb-4">
-            <CardTitle>Khatm History</CardTitle>
+            <CardTitle>Surah Progress</CardTitle>
             <Link
-              to="/student/records"
+              to="/student/surahs"
               className="text-xs font-medium text-ink-muted hover:text-primary transition-colors"
             >
-              My Records
+              All Surahs
             </Link>
           </div>
 
           <div className="flex flex-col gap-2.5 flex-1">
-            {seq.allCycles.map((cycle) => {
-              const isDone = cycle.status === 'completed';
-              return (
-                <div
-                  key={cycle.id}
-                  onClick={() => navigate('/student/analytics')}
-                  className="flex items-center gap-3.5 rounded-[12px] bg-surface-inset border border-border/60 px-3.5 py-3 hover:bg-surface-hover hover:border-border-strong transition-colors cursor-pointer"
-                >
-                  <span
-                    className={[
-                      'w-8 h-8 rounded-[9px] text-xs font-bold flex items-center justify-center shrink-0 tabular-nums',
-                      isDone ? 'bg-primary text-white' : 'bg-[#d9e7dc] text-primary',
-                    ].join(' ')}
-                  >
-                    #{cycle.khatmNumber}
-                  </span>
+            {recentSurahRows.map(({ surah, done, pct, status }) => (
+              <div
+                key={surah.number}
+                onClick={() => navigate(`/student/read-quran?surah=${surah.number}`)}
+                className="flex items-center gap-3.5 rounded-[12px] bg-surface-inset border border-border/60 px-3.5 py-2.5 hover:bg-surface-hover hover:border-border-strong transition-colors cursor-pointer"
+              >
+                <SurahNumberBadge number={surah.number} status={status} />
 
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13.5px] font-semibold text-ink">
-                      Khatm {cycle.khatmNumber}{' '}
-                      <span className="text-xs font-normal text-ink-muted">
-                        · {isDone ? 'Completed' : 'In Progress'}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-ink-muted tabular-nums">
-                      {cycle.ayahsCompleted.toLocaleString()}/6,236 ayahs
-                      {cycle.completionDate
-                        ? ` · Finished ${new Date(cycle.completionDate).toLocaleDateString()}`
-                        : ` · At Surah ${seq.nextExpectedSurah}:${seq.nextExpectedAyah}`}
-                    </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13.5px] font-semibold text-ink truncate">
+                    {surah.name}
                   </div>
-
-                  <div className="flex items-center gap-3 shrink-0">
-                    <div className="w-20 sm:w-28">
-                      <ProgressBar value={cycle.percentage} tone={isDone ? 'emerald' : 'sage'} size="xs" />
-                    </div>
-                    <span className="text-xs font-semibold text-ink-secondary tabular-nums w-10 text-right">
-                      {cycle.percentage}%
-                    </span>
+                  <div className="text-[11px] text-ink-muted tabular-nums">
+                    {done}/{surah.ayahCount} ayahs
                   </div>
                 </div>
-              );
-            })}
+
+                <div className="flex items-center gap-3 shrink-0">
+                  <div className="w-20 sm:w-28">
+                    <ProgressBar
+                      value={pct}
+                      tone={status === 'completed' ? 'emerald' : 'auto'}
+                      size="xs"
+                    />
+                  </div>
+                  <span className="text-xs font-semibold text-ink-secondary tabular-nums w-9 text-right">
+                    {pct}%
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         </Card>
       </section>

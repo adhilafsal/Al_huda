@@ -30,7 +30,7 @@ export function CompletionHistory({ cycles, onInspectCycle }: CompletionHistoryP
               className={[
                 'rounded-[13px] border p-3.5 transition-colors space-y-2',
                 isDone
-                  ? 'bg-primary-soft/50 border-[#cde3d4]'
+                  ? 'bg-primary-soft/50 border-[#f0cec0]'
                   : 'bg-surface-inset border-border/70',
                 onInspectCycle ? 'cursor-pointer hover:border-border-strong' : '',
               ]
@@ -42,7 +42,7 @@ export function CompletionHistory({ cycles, onInspectCycle }: CompletionHistoryP
                   <span
                     className={[
                       'w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0',
-                      isDone ? 'bg-primary text-white' : 'bg-[#d9e7dc] text-primary',
+                      isDone ? 'bg-primary text-white' : 'bg-[#f7e2d9] text-primary',
                     ].join(' ')}
                   >
                     {isDone ? (

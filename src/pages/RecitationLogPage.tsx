@@ -235,7 +235,7 @@ export function RecitationLogPage() {
             </p>
           </div>
 
-          <div className="rounded-[14px] bg-surface-tinted border border-[#dbe7de] p-4 text-xs text-left space-y-2 tabular-nums">
+          <div className="rounded-[14px] bg-surface-tinted border border-[#f2dcd3] p-4 text-xs text-left space-y-2 tabular-nums">
             <div className="flex justify-between">
               <span className="text-ink-muted">Recorded Range</span>
               <span className="font-semibold text-ink">
@@ -520,7 +520,7 @@ export function RecitationLogPage() {
                   </div>
 
                   {completesKhatm && (
-                    <div className="rounded-[11px] bg-primary-soft border border-[#cde3d4] p-3 text-[11px] text-primary font-medium">
+                    <div className="rounded-[11px] bg-primary-soft border border-[#f0cec0] p-3 text-[11px] text-primary font-medium">
                       Submitting this entry completes <strong>Khatm #{seq.currentKhatmNumber}</strong>{' '}
                       and automatically starts Khatm #{seq.currentKhatmNumber + 1} at Surah 1:1.
                     </div>

@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   [
                     'px-3.5 py-1.5 rounded-[9px] text-[13px] font-medium transition-colors duration-150',
                     isActive
-                      ? 'bg-surface text-primary border border-border shadow-[0_1px_2px_rgba(28,38,32,0.04)]'
+                      ? 'bg-surface text-primary border border-border shadow-[0_1px_2px_rgba(38,31,28,0.04)]'
                       : 'text-ink-secondary hover:text-ink hover:bg-surface-hover',
                   ].join(' ')
                 }
@@ -111,7 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   onClick={() => setMenuOpen((prev) => !prev)}
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
-                  className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-surface border border-border shadow-[0_1px_2px_rgba(28,38,32,0.03)] hover:border-border-strong transition-colors cursor-pointer"
+                  className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-surface border border-border shadow-[0_1px_2px_rgba(38,31,28,0.03)] hover:border-border-strong transition-colors cursor-pointer"
                 >
                   <span className="w-6.5 h-6.5 rounded-full bg-primary-soft text-primary text-[11px] font-bold flex items-center justify-center">
                     {user.avatarInitials}

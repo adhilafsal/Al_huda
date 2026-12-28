@@ -19,7 +19,7 @@ export interface ProgressBarChartProps {
 export function RecitationBarChart({
   data,
   height = 260,
-  barColor = '#3e8a63',
+  barColor = '#d16337',
 }: ProgressBarChartProps) {
   if (data.length === 0) {
     return (
@@ -36,21 +36,21 @@ export function RecitationBarChart({
     <div style={{ height }} className="w-full">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 10, right: 12, left: -16, bottom: 4 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e4e9e2" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#ece0d9" vertical={false} />
           <XAxis
             dataKey="label"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: '#839087', fontSize: 11 }}
+            tick={{ fill: '#8b7c75', fontSize: 11 }}
           />
-          <YAxis axisLine={false} tickLine={false} tick={{ fill: '#839087', fontSize: 11 }} />
+          <YAxis axisLine={false} tickLine={false} tick={{ fill: '#8b7c75', fontSize: 11 }} />
           <Tooltip
-            cursor={{ fill: '#f3f5f0' }}
+            cursor={{ fill: '#fdf5f2' }}
             contentStyle={{
               backgroundColor: '#ffffff',
-              borderColor: '#e4e9e2',
+              borderColor: '#ece0d9',
               borderRadius: 12,
-              boxShadow: '0 4px 16px -4px rgba(28,38,32,0.08)',
+              boxShadow: '0 4px 16px -4px rgba(38,31,28,0.08)',
               fontSize: 12,
             }}
           />
@@ -87,24 +87,24 @@ export function CumulativeProgressChart({
         <AreaChart data={data} margin={{ top: 10, right: 12, left: -12, bottom: 4 }}>
           <defs>
             <linearGradient id="emeraldGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#3e8a63" stopOpacity={0.28} />
-              <stop offset="95%" stopColor="#3e8a63" stopOpacity={0.02} />
+              <stop offset="5%" stopColor="#d16337" stopOpacity={0.28} />
+              <stop offset="95%" stopColor="#d16337" stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e4e9e2" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#ece0d9" vertical={false} />
           <XAxis
             dataKey="label"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: '#839087', fontSize: 11 }}
+            tick={{ fill: '#8b7c75', fontSize: 11 }}
           />
-          <YAxis axisLine={false} tickLine={false} tick={{ fill: '#839087', fontSize: 11 }} />
+          <YAxis axisLine={false} tickLine={false} tick={{ fill: '#8b7c75', fontSize: 11 }} />
           <Tooltip
             contentStyle={{
               backgroundColor: '#ffffff',
-              borderColor: '#e4e9e2',
+              borderColor: '#ece0d9',
               borderRadius: 12,
-              boxShadow: '0 4px 16px -4px rgba(28,38,32,0.08)',
+              boxShadow: '0 4px 16px -4px rgba(38,31,28,0.08)',
               fontSize: 12,
             }}
           />
@@ -112,7 +112,7 @@ export function CumulativeProgressChart({
             type="monotone"
             dataKey="cumulativeUniqueAyahs"
             name="Unique Ayahs Covered"
-            stroke="#3e8a63"
+            stroke="#d16337"
             strokeWidth={2.5}
             fill="url(#emeraldGrad)"
           />

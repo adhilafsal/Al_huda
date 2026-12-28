@@ -109,6 +109,24 @@ src/
 - **Tie-breaking policies:** `khatm_then_partial_shared`, `khatm_then_partial_admin_review`, and `khatm_only_shared`. Standard competition ranking (`1, 1, 3`) preserves shared positions; identical results are never silently split.
 - **Finalization & corrections:** Finalizing freezes an immutable `FinalizedCompetitionResults` snapshot (blocked if unresolved ties exist under admin-review policy). Subsequent changes require an authorized correction with a mandatory documented reason and append to `competition_prize_audit_v1`.
 
+## Phase 6.6 Leaderboard, Reports & Exports (`src/modules/competition/`)
+- Added `components/LeaderboardPanel.tsx`, `components/ReportsExportPanel.tsx`, and `utils/reportExportUtils.ts`.
+- Private individual & group leaderboards, search/group/eligibility/sort filters, provisional vs finalized winner standing, and Student Performance Inspector reusing `computeStudentSequentialProgress()`.
+- Recharts analytics (daily recitation activity & group completed Khatms).
+- Three export formats for 7 report types: **CSV** (reusing CWE-1236 `sanitizeSpreadsheetCell` / `rowsToCsvString`), **Excel (`.xlsx`)** via SheetJS, and zero-dependency multi-page **`%PDF-1.4`** generator (`buildSimplePdfBytes`). Passwords and credentials are never exported.
+
+## Phase 6.7 Super Admin Management (`src/modules/system/` & `src/pages/AdminSystemPage.tsx`)
+- Route `/admin/system` restricted exclusively to `super_admin` via `RequireRole` and service-layer `assertSuperAdminActor()`.
+- Extended `IAccountService` & `mockAccountService` with `createAdminAccount`, `updateAdminAccount`, `changeAdminAccountStatus`, and `resetAdminPassword` (never logs plaintext passwords).
+- Protects the **last active Super Admin** from demotion, deactivation, or suspension.
+- Global read-only audit viewer (`aggregateGlobalAuditLogs` & `filterGlobalAuditLogs`) unifies account, group, recitation, competition, and prize/rule audit trails.
+
+## Phase 6.8 & 6.9 System Settings, Activity Monitor & Code Splitting
+- Route `/admin/system/settings` (`RequireRole allowedRoles={['super_admin']}`) managed by `systemSettingsService` (`rqt_v1_system_settings_v1`, `rqt_v1_system_settings_audit_v1`).
+- **Live runtime wiring:** `mockAuthService.login()` reads `accountSecurity.sessionDurationHours` (clamped safely `1–24` hours).
+- **Global Audit Export:** `buildGlobalAuditExportPayload()` supports formula-safe CSV, Excel (`.xlsx`), and `%PDF-1.4` exports without credentials.
+- **Performance (Phase 6.9):** `src/App.tsx` lazy-loads route pages via `React.lazy()` + `Suspense`; `vite.config.ts` splits `vendor-react`, `vendor-charts`, `vendor-xlsx`, and `vendor-icons`.
+
 ## Mock Authentication Limitations
 - Passwords in `src/data/devAccounts.ts` are **plaintext development-only fixtures** and must never ship to production.
 - `localStorage` session storage (`rqt_v1_dev_auth_session`) is **NOT a security boundary** and can be inspected/tampered with in DevTools.

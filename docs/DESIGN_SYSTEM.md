@@ -16,6 +16,11 @@ Modeled faithfully on the **QuranZen** master dashboard reference.
 `Design System` was removed from the visible navigation in Phase 2, but all reusable design tokens and components remain preserved and actively used across the app:
 - `Button`, `Input`, `Select`, `Card`, `StatCard`, `ProgressBar`, `ProgressRing`, `Badge`, `SurahNumberBadge`, `Tabs`, `EmptyState`.
 
+## Navigation & Institutional Identity
+- Official institution: **Darul Hasanath**
+- Student navigation strictly contains **4 primary items**: `Journey`, `Read Quran`, `Log Recitation`, `Profile`.
+- Admin navigation separates `Dashboard`, `Students`, `Groups`, `Analytics`, `Records`, `Competition`, plus `System` (`super_admin` only).
+
 ## Typography
 - UI: `Plus Jakarta Sans`
 - Arabic Surah names: `Amiri`
