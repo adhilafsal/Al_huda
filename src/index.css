@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   RAMADAN QURAN TRACKER — MASTER DESIGN SYSTEM (QuranZen Visual Language)
+   Reusable semantic CSS variables for the entire application.
+   ============================================================================ */
+
+:root {
+  /* Surfaces & Backgrounds */
+  --color-canvas: #f3f5f0;
+  --color-canvas-subtle: #ecefe9;
+  --color-surface: #ffffff;
+  --color-surface-tinted: #eaf1ec;
+  --color-surface-inset: #f4f6f3;
+  --color-surface-hover: #f0f3ee;
+
+  /* Borders */
+  --color-border: #e4e9e2;
+  --color-border-strong: #d3dbd1;
+  --color-border-focus: #3e8a63;
+
+  /* Primary — Muted Emerald Green */
+  --color-primary: #3e8a63;
+  --color-primary-hover: #337453;
+  --color-primary-active: #2a6045;
+  --color-primary-soft: #e6f2ea;
+  --color-primary-contrast: #ffffff;
+
+  /* Secondary — Sage Green */
+  --color-secondary: #68a080;
+  --color-secondary-soft: #edf4ef;
+  --color-secondary-muted: #8cb09a;
+
+  /* Supporting Accents (Matched to QuranZen stat badges) */
+  --color-accent-blue: #527e9d;
+  --color-accent-blue-soft: #eaf1f6;
+  --color-accent-amber: #c9854c;
+  --color-accent-amber-soft: #faf0e6;
+  --color-accent-violet: #7b6ea6;
+  --color-accent-violet-soft: #f0edf7;
+  --color-accent-danger: #c0564b;
+  --color-accent-danger-soft: #faeae8;
+
+  /* Typography */
+  --color-text: #1c2620;
+  --color-text-secondary: #5d6a62;
+  --color-text-muted: #839087;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-arabic: 'Amiri', 'Traditional Arabic', Georgia, serif;
+
+  /* Radii */
+  --radius-card: 18px;
+  --radius-lg: 14px;
+  --radius-md: 12px;
+  --radius-control: 10px;
+  --radius-sm: 8px;
+  --radius-pill: 9999px;
+
+  /* Elevation — Soft & Serene */
+  --shadow-card: 0 1px 2px rgba(28, 38, 32, 0.03), 0 4px 16px -4px rgba(28, 38, 32, 0.04);
+  --shadow-card-hover: 0 4px 20px -6px rgba(28, 38, 32, 0.08);
+  --shadow-control: 0 1px 2px rgba(28, 38, 32, 0.04);
+  --shadow-primary: 0 2px 8px -2px rgba(62, 138, 99, 0.35);
+
+  /* Motion */
+  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-base: 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Expose tokens to Tailwind CSS v4 utilities */
+@theme inline {
+  --color-canvas: var(--color-canvas);
+  --color-canvas-subtle: var(--color-canvas-subtle);
+  --color-surface: var(--color-surface);
+  --color-surface-tinted: var(--color-surface-tinted);
+  --color-surface-inset: var(--color-surface-inset);
+  --color-surface-hover: var(--color-surface-hover);
+
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-active: var(--color-primary-active);
+  --color-primary-soft: var(--color-primary-soft);
+
+  --color-secondary: var(--color-secondary);
+  --color-secondary-soft: var(--color-secondary-soft);
+  --color-secondary-muted: var(--color-secondary-muted);
+
+  --color-accent-blue: var(--color-accent-blue);
+  --color-accent-blue-soft: var(--color-accent-blue-soft);
+  --color-accent-amber: var(--color-accent-amber);
+  --color-accent-amber-soft: var(--color-accent-amber-soft);
+  --color-accent-violet: var(--color-accent-violet);
+  --color-accent-violet-soft: var(--color-accent-violet-soft);
+  --color-accent-danger: var(--color-accent-danger);
+  --color-accent-danger-soft: var(--color-accent-danger-soft);
+
+  --color-ink: var(--color-text);
+  --color-ink-secondary: var(--color-text-secondary);
+  --color-ink-muted: var(--color-text-muted);
+
+  --font-sans: var(--font-sans);
+  --font-arabic: var(--font-arabic);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-canvas);
+    color: var(--color-text);
+  }
+
+  /* Subtle accessible focus ring matching emerald theme */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Smooth tabular numbers for stats and progress metrics */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+}
+
+.font-quran {
+  font-family: 'Amiri Quran', 'Amiri', 'Traditional Arabic', Georgia, serif;
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-feature-settings: 'liga' 1, 'calt' 1, 'kern' 1;
+}
+
+.card-shadow {
+  box-shadow: var(--shadow-card);
+}
+
+.card-shadow-hover {
+  transition: box-shadow var(--transition-base), border-color var(--transition-base), transform var(--transition-base);
+}
+
+.card-shadow-hover:hover {
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--color-border-strong);
+}
+
+.primary-shadow {
+  box-shadow: var(--shadow-primary);
+}

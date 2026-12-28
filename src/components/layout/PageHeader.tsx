@@ -1,0 +1,24 @@
+import type { ReactNode } from 'react';
+
+export interface PageHeaderProps {
+  title: string;
+  subtitle?: string;
+  actions?: ReactNode;
+  className?: string;
+}
+
+export function PageHeader({ title, subtitle, actions, className = '' }: PageHeaderProps) {
+  return (
+    <div
+      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 ${className}`}
+    >
+      <div>
+        <h1 className="text-[26px] sm:text-[28px] font-bold tracking-[-0.025em] text-ink leading-tight">
+          {title}
+        </h1>
+        {subtitle && <p className="text-sm text-ink-muted mt-1">{subtitle}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
+    </div>
+  );
+}
