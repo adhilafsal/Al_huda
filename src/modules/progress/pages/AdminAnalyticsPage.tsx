@@ -231,7 +231,7 @@ export function AdminAnalyticsPage() {
       {batchStatus && (
         <div
           role="status"
-          className="rounded-[12px] bg-primary-soft border border-[#c6ded3] px-4 py-2 text-xs font-medium text-primary"
+          className="rounded-[12px] bg-primary-soft border border-[#ded8ca] px-4 py-2 text-xs font-medium text-primary"
         >
           {batchStatus}
         </div>
@@ -270,7 +270,7 @@ export function AdminAnalyticsPage() {
                     String(payload?.[0]?.payload?.fullLabel ?? '')
                   }
                 />
-                <Bar dataKey="avgPercent" name="Avg Progress %" fill="#0e4a38" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="avgPercent" name="Avg Progress %" fill="#141817" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -427,7 +427,7 @@ export function AdminAnalyticsPage() {
               type="checkbox"
               checked={onlyNonEmptyPdf}
               onChange={(e) => setOnlyNonEmptyPdf(e.target.checked)}
-              className="accent-[#0e4a38] rounded"
+              className="accent-[#141817] rounded"
             />
             <span>Separate PDF download: only classes with students</span>
           </label>

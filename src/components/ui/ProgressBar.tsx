@@ -19,11 +19,11 @@ const sizeClasses = {
 function resolveBarColor(tone: ProgressTone, pct: number): string {
   if (tone === 'auto') {
     if (pct >= 40) return 'bg-primary';
-    if (pct >= 20) return 'bg-secondary';
+    if (pct >= 20) return 'bg-gold';
     return 'bg-gold';
   }
   const map: Record<Exclude<ProgressTone, 'auto'>, string> = {
-    emerald: 'bg-primary',
+    emerald: 'bg-gold',
     sage: 'bg-secondary',
     gold: 'bg-gold',
     blue: 'bg-accent-blue',

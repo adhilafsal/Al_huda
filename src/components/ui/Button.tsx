@@ -17,11 +17,11 @@ const variantStyles: Record<ButtonVariant, string> = {
   primary:
     'bg-primary text-white hover:bg-primary-hover active:bg-primary-active border border-transparent primary-shadow',
   secondary:
-    'bg-secondary-soft text-primary hover:bg-primary-soft active:bg-[#d5e7df] border border-[#cde0d7]',
+    'bg-secondary-soft text-primary hover:bg-primary-soft active:bg-[#e1ded6] border border-[#dcd7cb]',
   gold:
-    'bg-gold text-white hover:bg-gold-hover active:bg-[#9c7728] border border-transparent shadow-[0_2px_10px_-2px_rgba(197,154,63,0.45)]',
+    'bg-gold text-[#141817] hover:bg-gold-hover active:bg-[#9c7728] border border-transparent shadow-[0_2px_10px_-2px_rgba(198,154,59,0.48)] font-semibold',
   outline:
-    'bg-surface text-ink hover:bg-surface-hover hover:border-[#bfb5a2] active:bg-canvas-subtle border border-border-strong shadow-[0_1px_2px_rgba(14,42,33,0.04)]',
+    'bg-surface text-ink hover:bg-surface-hover hover:border-[#beb7a8] active:bg-canvas-subtle border border-border-strong shadow-[0_1px_2px_rgba(18,21,20,0.04)]',
   ghost:
     'bg-transparent text-ink-secondary hover:bg-surface-hover hover:text-ink active:bg-canvas-subtle border border-transparent',
   danger:

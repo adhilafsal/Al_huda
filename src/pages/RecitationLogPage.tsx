@@ -273,7 +273,7 @@ export function RecitationLogPage() {
             </p>
           </div>
 
-          <div className="rounded-[14px] bg-surface-tinted border border-[#cfe0d8] p-4 text-xs text-left space-y-2 tabular-nums">
+          <div className="rounded-[14px] bg-surface-tinted border border-[#e3dccb] p-4 text-xs text-left space-y-2 tabular-nums">
             <div className="flex justify-between">
               <span className="text-ink-muted">Recorded Range</span>
               <span className="font-semibold text-ink">
@@ -290,7 +290,7 @@ export function RecitationLogPage() {
               <span className="text-ink-muted">Total Ayahs</span>
               <span className="font-bold text-primary">{rec.totalAyahs} ayahs</span>
             </div>
-            <div className="flex justify-between pt-2 border-t border-[#cfe0d8]">
+            <div className="flex justify-between pt-2 border-t border-[#e3dccb]">
               <span className="text-ink-secondary font-medium">Next Expected Position</span>
               <span className="font-bold text-primary">
                 Khatm #{seq.currentKhatmNumber} · Surah {seq.nextExpectedSurah}:{seq.nextExpectedAyah}
@@ -507,7 +507,7 @@ export function RecitationLogPage() {
                   </div>
 
                   {completesKhatm && (
-                    <div className="rounded-[11px] bg-primary-soft border border-[#c6ded3] p-3 text-[11px] text-primary font-medium">
+                    <div className="rounded-[11px] bg-primary-soft border border-[#ded8ca] p-3 text-[11px] text-primary font-medium">
                       Submitting this entry completes <strong>Khatm #{seq.currentKhatmNumber}</strong>{' '}
                       and automatically starts Khatm #{seq.currentKhatmNumber + 1} at Surah 1:1.
                     </div>

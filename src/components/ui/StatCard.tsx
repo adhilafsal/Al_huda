@@ -15,8 +15,8 @@ export interface StatCardProps {
 }
 
 const iconCircleStyles: Record<StatTone, string> = {
-  emerald: 'bg-primary-soft text-primary',
-  sage: 'bg-[#dfece6] text-primary',
+  emerald: 'bg-[#e7f3ee] text-[#186045]',
+  sage: 'bg-[#eae7df] text-[#141817]',
   gold: 'bg-gold-soft text-[#9a7526]',
   blue: 'bg-accent-blue-soft text-accent-blue',
   amber: 'bg-accent-amber-soft text-accent-amber',
@@ -37,7 +37,7 @@ export function StatCard({
     return (
       <div
         className={[
-          'group rounded-[22px] sm:rounded-[18px] bg-surface-tinted border border-[#cfe0d8] border-t-2 border-t-gold card-shadow card-shadow-hover p-4 sm:p-4.5',
+          'group rounded-[22px] sm:rounded-[18px] bg-surface-tinted border border-[#e3dccb] border-t-2 border-t-gold card-shadow card-shadow-hover p-4 sm:p-4.5',
           'flex flex-col justify-between min-h-[108px]',
           className,
         ]

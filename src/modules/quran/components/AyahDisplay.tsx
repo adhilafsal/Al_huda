@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, Pause, Play } from 'lucide-react';
 import { BookmarkButton } from './BookmarkButton';
 import { TranslationDisplay } from './TranslationDisplay';
 
@@ -21,6 +21,8 @@ export interface AyahDisplayProps {
   isBookmarked: boolean;
   isHighlighted?: boolean;
   isRangeSelected?: boolean;
+  isAudioActive?: boolean;
+  isAudioPlaying?: boolean;
   isNight?: boolean;
   borderClassName?: string;
   arabicTextClass?: string;
@@ -28,6 +30,7 @@ export interface AyahDisplayProps {
   mutedClass?: string;
   onToggleBookmark: () => void;
   onSelectForRange?: () => void;
+  onToggleAudio?: () => void;
 }
 
 function toArabicIndicDigits(num: number): string {
@@ -52,6 +55,8 @@ export function AyahDisplay({
   isBookmarked,
   isHighlighted = false,
   isRangeSelected = false,
+  isAudioActive = false,
+  isAudioPlaying = false,
   isNight = false,
   borderClassName = 'border-border/70',
   arabicTextClass = 'text-[#16201a]',
@@ -59,6 +64,7 @@ export function AyahDisplay({
   mutedClass = 'text-ink-muted',
   onToggleBookmark,
   onSelectForRange,
+  onToggleAudio,
 }: AyahDisplayProps) {
   return (
     <article
@@ -66,15 +72,19 @@ export function AyahDisplay({
       className={[
         'py-6 px-4 sm:px-6 border-b last:border-b-0 transition-colors duration-200',
         borderClassName,
-        isHighlighted
+        isAudioActive
           ? isNight
-            ? 'bg-[#23332b]'
-            : 'bg-primary-soft/55'
-          : isRangeSelected
+            ? 'bg-[#2a2617]'
+            : 'bg-gold-soft/45'
+          : isHighlighted
             ? isNight
-              ? 'bg-[#1f2e27]'
-              : 'bg-secondary-soft/65'
-            : '',
+              ? 'bg-[#23332b]'
+              : 'bg-primary-soft/55'
+            : isRangeSelected
+              ? isNight
+                ? 'bg-[#1f2e27]'
+                : 'bg-secondary-soft/65'
+              : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -87,7 +97,7 @@ export function AyahDisplay({
               'inline-flex items-center justify-center h-6.5 px-2.5 rounded-full text-[11px] font-semibold tabular-nums',
               isNight
                 ? 'bg-[#25332c] text-[#95c9ab] border border-[#32463c]'
-                : 'bg-primary-soft text-primary border border-[#c6ded3]',
+                : 'bg-primary-soft text-primary border border-[#ded8ca]',
             ].join(' ')}
           >
             {surahNumber}:{ayahNumber}
@@ -109,7 +119,29 @@ export function AyahDisplay({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 print:hidden">
+          {onToggleAudio && (
+            <button
+              type="button"
+              onClick={onToggleAudio}
+              title={isAudioPlaying ? 'Pause recitation' : `Listen to ${surahName} ${ayahNumber}`}
+              aria-label={isAudioPlaying ? 'Pause ayah audio' : `Play ${surahName} ayah ${ayahNumber}`}
+              className={[
+                'inline-flex items-center justify-center w-8 h-8 rounded-[9px] transition-colors cursor-pointer',
+                isAudioActive
+                  ? 'bg-primary text-gold'
+                  : isNight
+                    ? 'text-[#c9b37d] hover:bg-[#2a3630] hover:text-[#f2dca2]'
+                    : 'text-ink-muted hover:bg-gold-soft hover:text-primary',
+              ].join(' ')}
+            >
+              {isAudioPlaying ? (
+                <Pause className="w-3.5 h-3.5 fill-current" />
+              ) : (
+                <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+              )}
+            </button>
+          )}
           {onSelectForRange && (
             <button
               type="button"

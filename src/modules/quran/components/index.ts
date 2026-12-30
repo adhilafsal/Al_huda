@@ -8,3 +8,5 @@ export * from './ContinueReading';
 export * from './ReadingProgress';
 export * from './QuranToolbar';
 export * from './QuranReader';
+export * from './QuranPdfViewer';
+export * from './QuranAudioBar';

@@ -324,7 +324,7 @@ export function ReportsExportPanel({
                   <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6c7a70' }} />
                   <YAxis tick={{ fontSize: 11, fill: '#6c7a70' }} />
                   <Tooltip />
-                  <Bar dataKey="ayahs" name="Ayahs" fill="#0e4a38" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="ayahs" name="Ayahs" fill="#141817" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}

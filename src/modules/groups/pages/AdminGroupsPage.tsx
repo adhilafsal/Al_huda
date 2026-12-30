@@ -57,7 +57,7 @@ export function AdminGroupsPage() {
   const [students, setStudents] = useState<UserAccount[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter] = useState('all');
   const [dailyReportDate, setDailyReportDate] = useState(() =>
     getTodayDateInTimeZone(settings.institution.timeZone),
   );
@@ -281,7 +281,7 @@ export function AdminGroupsPage() {
       {feedback && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-[12px] bg-primary-soft border border-[#c6ded3] px-4 py-2.5 text-xs font-medium text-primary"
+          className="flex items-center gap-2 rounded-[12px] bg-primary-soft border border-[#ded8ca] px-4 py-2.5 text-xs font-medium text-primary"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{feedback}</span>
@@ -385,25 +385,13 @@ export function AdminGroupsPage() {
       {/* Search & Filter */}
       <Card padding="md">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div className="sm:col-span-5">
+          <div className="sm:col-span-8">
             <Input
               label="Search Classes"
               placeholder="Search class name or description…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               leftIcon={<Search className="w-3.5 h-3.5" />}
-            />
-          </div>
-          <div className="sm:col-span-3">
-            <Select
-              label="Status"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { value: 'all', label: 'All Classes' },
-                { value: 'active', label: 'Active' },
-                { value: 'archived', label: 'Archived' },
-              ]}
             />
           </div>
           <div className="sm:col-span-4">
@@ -467,9 +455,6 @@ export function AdminGroupsPage() {
                         {stat.group.description || 'No description provided.'}
                       </p>
                     </div>
-                    <Badge variant={stat.group.status === 'active' ? 'emerald' : 'neutral'}>
-                      {stat.group.status}
-                    </Badge>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/70 text-center">

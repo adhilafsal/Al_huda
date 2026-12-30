@@ -509,7 +509,7 @@ export function LeaderboardPanel({
       {/* Student Performance Inspector Modal */}
       {inspectedStudent && inspectedProgress && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e2a21]/45 backdrop-blur-[2px] p-3 sm:p-4 animate-backdrop-enter"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#121514]/45 backdrop-blur-[2px] p-3 sm:p-4 animate-backdrop-enter"
           role="dialog"
           aria-modal="true"
           onClick={() => setInspectStudentId(null)}

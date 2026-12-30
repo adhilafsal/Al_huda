@@ -30,7 +30,7 @@ export function CompletionHistory({ cycles, onInspectCycle }: CompletionHistoryP
               className={[
                 'rounded-[13px] border p-3.5 transition-colors space-y-2',
                 isDone
-                  ? 'bg-primary-soft/50 border-[#c6ded3]'
+                  ? 'bg-primary-soft/50 border-[#ded8ca]'
                   : 'bg-surface-inset border-border/70',
                 onInspectCycle ? 'cursor-pointer hover:border-border-strong' : '',
               ]

@@ -19,7 +19,7 @@ export interface ProgressBarChartProps {
 export function RecitationBarChart({
   data,
   height = 260,
-  barColor = '#0e4a38',
+  barColor = '#141817',
 }: ProgressBarChartProps) {
   if (data.length === 0) {
     return (
@@ -93,8 +93,8 @@ export function CumulativeProgressChart({
         <AreaChart data={data} margin={{ top: 10, right: 12, left: -12, bottom: 4 }}>
           <defs>
             <linearGradient id="emeraldGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#0e4a38" stopOpacity={0.28} />
-              <stop offset="95%" stopColor="#0e4a38" stopOpacity={0.02} />
+              <stop offset="5%" stopColor="#c69a3b" stopOpacity={0.34} />
+              <stop offset="95%" stopColor="#c69a3b" stopOpacity={0.02} />
             </linearGradient>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="#e3ddd0" vertical={false} />
@@ -118,7 +118,7 @@ export function CumulativeProgressChart({
             type="monotone"
             dataKey="cumulativeUniqueAyahs"
             name="Unique Ayahs Covered"
-            stroke="#0e4a38"
+            stroke="#141817"
             strokeWidth={2.5}
             fill="url(#emeraldGrad)"
           />

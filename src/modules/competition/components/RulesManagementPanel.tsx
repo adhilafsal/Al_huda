@@ -215,7 +215,7 @@ export function RulesManagementPanel({
       </Card>
 
       {/* Pre-Activation Review Summary */}
-      <Card className="lg:col-span-2 bg-surface-tinted border-[#cfe0d8]">
+      <Card className="lg:col-span-2 bg-surface-tinted border-[#e3dccb]">
         <CardHeader>
           <div>
             <CardTitle className="flex items-center gap-2 text-base">

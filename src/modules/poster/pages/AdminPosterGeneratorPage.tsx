@@ -676,7 +676,7 @@ export function AdminPosterGeneratorPage() {
                       step={5}
                       value={Math.round(customTemplateOverlayOpacity * 100)}
                       onChange={(e) => setCustomTemplateOverlayOpacity(Number(e.target.value) / 100)}
-                      className="w-full accent-[#0e4a38] cursor-pointer"
+                      className="w-full accent-[#141817] cursor-pointer"
                     />
                   </div>
 
@@ -685,7 +685,7 @@ export function AdminPosterGeneratorPage() {
                       type="checkbox"
                       checked={showTemplateFrame}
                       onChange={(e) => setShowTemplateFrame(e.target.checked)}
-                      className="accent-[#0e4a38] rounded"
+                      className="accent-[#141817] rounded"
                     />
                     <span>Show built-in border &amp; corner stars</span>
                   </label>
@@ -817,7 +817,7 @@ export function AdminPosterGeneratorPage() {
                     type="checkbox"
                     checked={item.checked}
                     onChange={(e) => item.toggle(e.target.checked)}
-                    className="accent-[#0e4a38] rounded"
+                    className="accent-[#141817] rounded"
                   />
                   <span>{item.label}</span>
                 </label>
@@ -840,7 +840,7 @@ export function AdminPosterGeneratorPage() {
               <canvas
                 ref={canvasRef}
                 className={[
-                  'w-full h-auto rounded-[12px] shadow-xl bg-[#0e3b2e]',
+                  'w-full h-auto rounded-[12px] shadow-xl bg-[#141817]',
                   format === 'story' ? 'max-w-[360px]' : 'max-w-[540px]',
                 ].join(' ')}
               />

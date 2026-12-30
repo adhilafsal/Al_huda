@@ -131,7 +131,7 @@ export function SystemSettingsPage() {
           className={[
             'flex items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-sm font-medium',
             feedback.type === 'success'
-              ? 'border-[#c6ded3] bg-primary-soft text-primary'
+              ? 'border-[#ded8ca] bg-primary-soft text-primary'
               : 'border-[#ecc9c5] bg-accent-danger-soft text-accent-danger',
           ].join(' ')}
         >
@@ -142,7 +142,7 @@ export function SystemSettingsPage() {
         </div>
       )}
 
-      <Card padding="sm" className="bg-surface-tinted border-[#cfe0d8]">
+      <Card padding="sm" className="bg-surface-tinted border-[#e3dccb]">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary shrink-0" />

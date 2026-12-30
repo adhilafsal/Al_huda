@@ -12,12 +12,63 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Instrument+Serif:ital@0;1&family=Mali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
+  <style>
+    .huda-boot-loader {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f7f6f2;
+      padding: 24px;
+      text-align: center;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    .huda-boot-logo {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      margin-bottom: 20px;
+    }
+    .huda-boot-track {
+      position: relative;
+      width: 176px;
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(20, 24, 23, 0.1);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .huda-boot-bar {
+      height: 100%;
+      width: 40%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #141817, #c69a3b, #141817);
+      animation: huda-boot-slide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    .huda-boot-label {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #5b625f;
+    }
+    @keyframes huda-boot-slide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(270%); }
+    }
+  </style>
 </head>
 
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <div class="huda-boot-loader" role="status" aria-live="polite">
+      <img src="/images/huda-logo-dark.png" alt="Huda" class="huda-boot-logo" />
+      <div class="huda-boot-track"><div class="huda-boot-bar"></div></div>
+      <p class="huda-boot-label">Loading…</p>
+    </div>
+  </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

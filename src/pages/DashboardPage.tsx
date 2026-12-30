@@ -17,6 +17,7 @@ import {
   Button,
   Card,
   CardTitle,
+  LoadingScreen,
   ProgressBar,
   ProgressRing,
   StatCard,
@@ -42,9 +43,7 @@ export function DashboardPage() {
   const seq = progress.sequential;
 
   if (isLoading) {
-    return (
-      <div className="py-20 text-center text-sm text-ink-muted">Loading your Quran journey…</div>
-    );
+    return <LoadingScreen label="Loading dashboard…" />;
   }
 
   const nextSurah = getSurahByNumber(seq.nextExpectedSurah);

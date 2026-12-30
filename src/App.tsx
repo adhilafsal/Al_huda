@@ -6,6 +6,7 @@ import {
   RoleHomeRedirect,
 } from './components/auth';
 import { AppShell } from './components/layout';
+import { LoadingScreen } from './components/ui';
 import { AppDataProvider } from './context/AppDataContext';
 import { AuthProvider } from './context/AuthContext';
 import { RecitationProvider } from './context/RecitationContext';
@@ -57,6 +58,9 @@ const AdminAnalyticsPage = lazy(() =>
 const AdminPosterGeneratorPage = lazy(() =>
   import('./modules/poster').then((m) => ({ default: m.AdminPosterGeneratorPage })),
 );
+const AdminAssistantPage = lazy(() =>
+  import('./modules/assistant').then((m) => ({ default: m.AdminAssistantPage })),
+);
 const AdminCompetitionPage = lazy(() =>
   import('./modules/competition').then((m) => ({ default: m.AdminCompetitionPage })),
 );
@@ -71,11 +75,7 @@ const SystemSettingsPage = lazy(() =>
 );
 
 function RouteFallback() {
-  return (
-    <div className="flex items-center justify-center py-20 text-sm text-ink-muted">
-      Loading page...
-    </div>
-  );
+  return <LoadingScreen label="Loading page…" />;
 }
 
 function LazyPage({ children }: { children: ReactNode }) {
@@ -269,6 +269,18 @@ export default function App() {
                     <AppShell>
                       <LazyPage>
                         <AdminPosterGeneratorPage />
+                      </LazyPage>
+                    </AppShell>
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/admin/assistant"
+                element={
+                  <RequireRole allowedRoles={['admin', 'super_admin']}>
+                    <AppShell>
+                      <LazyPage>
+                        <AdminAssistantPage />
                       </LazyPage>
                     </AppShell>
                   </RequireRole>

@@ -1,6 +1,7 @@
 import {
   BarChart3,
   BookOpen,
+  Bot,
   ChevronDown,
   ClipboardList,
   Compass,
@@ -22,6 +23,7 @@ import {
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { FloatingAdminAssistant } from '../../modules/assistant/components/FloatingAdminAssistant';
 import { getHomeRouteForRole, ROLE_LABELS } from '../../utils/rbac';
 import { Badge } from '../ui';
 
@@ -47,6 +49,7 @@ const adminNavLinks: NavItem[] = [
   { to: '/admin/groups', label: 'Classes', icon: FolderKanban },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/admin/poster', label: 'Poster', icon: Sparkles },
+  { to: '/admin/assistant', label: 'Monu', icon: Bot },
   { to: '/admin/records', label: 'Records', icon: ClipboardList },
   { to: '/admin/competition', label: 'Competition', icon: Trophy },
 ];
@@ -183,7 +186,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {isCollapsed && (
                     <span
                       role="tooltip"
-                      className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 absolute left-[calc(100%+10px)] z-50 px-2.5 py-1.5 rounded-[8px] bg-[#0e3b2e] text-white text-xs font-medium whitespace-nowrap shadow-lg"
+                      className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 absolute left-[calc(100%+10px)] z-50 px-2.5 py-1.5 rounded-[8px] bg-[#141817] text-white text-xs font-medium whitespace-nowrap shadow-lg"
                     >
                       {link.label}
                     </span>
@@ -319,7 +322,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {drawerOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex justify-end" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div
-            className="fixed inset-0 bg-[#0e2a21]/45 backdrop-blur-[3px] animate-backdrop-enter"
+            className="fixed inset-0 bg-[#121514]/45 backdrop-blur-[3px] animate-backdrop-enter"
             onClick={() => setDrawerOpen(false)}
           />
           <aside className="relative z-10 w-[290px] max-w-[86vw] h-full bg-surface border-l border-border flex flex-col shadow-2xl animate-drawer-enter-right pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
@@ -539,6 +542,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </footer>
       </div>
+
+      {isAdminSpace && <FloatingAdminAssistant />}
     </div>
   );
 }

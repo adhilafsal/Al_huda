@@ -1,4 +1,4 @@
-import { Award, Calendar, Flame, Plus, Target, TrendingUp } from 'lucide-react';
+import { Plus, Target } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -120,64 +120,6 @@ export function DailyTargetSection({ summary }: DailyTargetSectionProps) {
             >
               Log Reading
             </Button>
-          </div>
-        </div>
-
-        {/* Campaign & Cumulative Juz Summary */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-border/70">
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-full bg-primary-soft text-primary flex items-center justify-center shrink-0">
-              <Award className="w-4 h-4" />
-            </span>
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-ink tabular-nums">
-                {summary.totalJuzCompleted}
-              </div>
-              <div className="text-[10.5px] text-ink-muted truncate">Total Juz Completed</div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-full bg-accent-blue-soft text-accent-blue flex items-center justify-center shrink-0">
-              <Calendar className="w-4 h-4" />
-            </span>
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-ink tabular-nums">
-                {summary.currentKhatmCompletedJuzs} / 30
-              </div>
-              <div className="text-[10.5px] text-ink-muted truncate">
-                Khatm #{summary.currentKhatmNumber} Juz
-                {summary.currentKhatmPartialJuz
-                  ? ` (+${summary.currentKhatmPartialJuz.percentage}%)`
-                  : ''}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-full bg-accent-amber-soft text-[#915626] flex items-center justify-center shrink-0">
-              <Flame className="w-4 h-4" />
-            </span>
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-ink tabular-nums">
-                {summary.targetStreakDays} day{summary.targetStreakDays === 1 ? '' : 's'}
-              </div>
-              <div className="text-[10.5px] text-ink-muted truncate">Target Streak</div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <span className="w-8 h-8 rounded-full bg-accent-violet-soft text-accent-violet flex items-center justify-center shrink-0">
-              <TrendingUp className="w-4 h-4" />
-            </span>
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-ink tabular-nums">
-                {summary.campaignAchievementPercent}%
-              </div>
-              <div className="text-[10.5px] text-ink-muted truncate">
-                Days Hit ({summary.daysTargetAchieved}/{summary.daysWithReading})
-              </div>
-            </div>
           </div>
         </div>
       </Card>

@@ -1,12 +1,12 @@
 import type { ExportTablePayload } from './reportExportUtils';
 
-// Tharteel & Darul Hasanath executive print palette (ink-friendly, classic institutional)
+// Huda & Darul Hasanath executive print palette (Obsidian & Burnished Gold)
 const COLOR = {
-  emeraldDark: '0.055 0.231 0.180', // #0e3b2e
-  emeraldMid: '0.075 0.290 0.220', // #134a38
-  emeraldSoft: '0.922 0.953 0.937', // #ebf3ef
-  emeraldBar: '0.110 0.420 0.310', // #1c6b4f
-  gold: '0.737 0.569 0.220', // #bc9138
+  emeraldDark: '0.078 0.094 0.090', // #141817 obsidian
+  emeraldMid: '0.133 0.161 0.153', // #222927 charcoal
+  emeraldSoft: '0.945 0.933 0.902', // #f1eee6 warm ivory-gold
+  emeraldBar: '0.776 0.604 0.231', // #c69a3b burnished gold
+  gold: '0.776 0.604 0.231', // #c69a3b
   goldSoft: '0.973 0.953 0.898', // #f8f3e5
   goldBorder: '0.863 0.780 0.584', // #dcc795
   ivory: '0.976 0.973 0.961', // #f9f8f5

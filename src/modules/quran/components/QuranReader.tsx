@@ -24,6 +24,8 @@ export interface QuranReaderProps {
   highlightedKey: string | null;
   selectedRangeGlobalStart: number | null;
   selectedRangeGlobalEnd: number | null;
+  audioActiveGlobal?: number | null;
+  isAudioPlaying?: boolean;
   canPrev: boolean;
   canNext: boolean;
   prevLabel: string;
@@ -32,6 +34,7 @@ export interface QuranReaderProps {
   onNext: () => void;
   onToggleBookmark: (surahNumber: number, ayahNumber: number, surahName: string) => void;
   onSelectAyahForRange: (globalAyah: number) => void;
+  onToggleAudio?: (meta: AyahMeta) => void;
 }
 
 export function QuranReader({
@@ -44,6 +47,8 @@ export function QuranReader({
   highlightedKey,
   selectedRangeGlobalStart,
   selectedRangeGlobalEnd,
+  audioActiveGlobal = null,
+  isAudioPlaying = false,
   canPrev,
   canNext,
   prevLabel,
@@ -52,6 +57,7 @@ export function QuranReader({
   onNext,
   onToggleBookmark,
   onSelectAyahForRange,
+  onToggleAudio,
 }: QuranReaderProps) {
   const theme = READING_THEMES[preferences.theme];
   const isNight = preferences.theme === 'night';
@@ -164,6 +170,8 @@ export function QuranReader({
                 isBookmarked={bookmarkedKeys.has(key)}
                 isHighlighted={highlightedKey === key}
                 isRangeSelected={inRange}
+                isAudioActive={audioActiveGlobal === meta.globalNumber}
+                isAudioPlaying={audioActiveGlobal === meta.globalNumber && isAudioPlaying}
                 isNight={isNight}
                 borderClassName={theme.ayahBgClass}
                 arabicTextClass={theme.arabicTextClass}
@@ -177,6 +185,7 @@ export function QuranReader({
                   )
                 }
                 onSelectForRange={() => onSelectAyahForRange(meta.globalNumber)}
+                onToggleAudio={onToggleAudio ? () => onToggleAudio(meta) : undefined}
               />
             </div>
           );

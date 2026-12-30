@@ -97,7 +97,7 @@ export function RecordDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e2a21]/45 backdrop-blur-[2px] p-3 sm:p-4 animate-backdrop-enter"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#121514]/45 backdrop-blur-[2px] p-3 sm:p-4 animate-backdrop-enter"
       role="dialog"
       aria-modal="true"
       aria-label={`Record ${record.id} details`}
@@ -172,7 +172,7 @@ export function RecordDetailModal({
               </div>
             </div>
 
-            <div className="rounded-[12px] bg-surface-tinted border border-[#cfe0d8] p-3.5">
+            <div className="rounded-[12px] bg-surface-tinted border border-[#e3dccb] p-3.5">
               <div className="text-[11px] font-medium text-ink-secondary">Reading Volume</div>
               <div className="text-xl font-bold text-primary mt-0.5 tabular-nums">
                 {record.totalAyahs} {record.totalAyahs === 1 ? 'ayah' : 'ayahs'}

@@ -7,7 +7,7 @@ const STATUS_META: Record<
 > = {
   active: {
     label: 'Active',
-    className: 'bg-primary-soft text-primary border-[#c6ded3]',
+    className: 'bg-[#e7f3ee] text-[#186045] border-[#c0ddd0]',
     icon: CheckCircle2,
   },
   inactive: {

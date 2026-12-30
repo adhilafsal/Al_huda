@@ -3,16 +3,10 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import type { UserRole } from '../../types';
 import { getHomeRouteForRole, hasRequiredRole } from '../../utils/rbac';
+import { LoadingScreen } from '../ui';
 
 function AuthLoadingScreen() {
-  return (
-    <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
-      <div className="rounded-[18px] bg-surface border border-border card-shadow px-8 py-6 text-center">
-        <div className="w-8 h-8 rounded-full border-2 border-primary-soft border-t-primary animate-spin mx-auto mb-3" />
-        <p className="text-sm font-medium text-ink-secondary">Checking session…</p>
-      </div>
-    </div>
-  );
+  return <LoadingScreen fullScreen label="Preparing Huda…" />;
 }
 
 /**

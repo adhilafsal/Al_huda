@@ -1,56 +1,56 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   THARTEEL — MASTER DESIGN SYSTEM (Emerald Green, Warm Gold & Ivory)
-   Reusable semantic CSS variables for the entire application.
+   HUDA — MASTER DESIGN SYSTEM (Obsidian & Burnished Gold)
+   Reusable semantic CSS variables matched to the Huda marble & gold logo.
    ============================================================================ */
 
 :root {
-  /* Surfaces & Backgrounds — Warm Ivory */
-  --color-canvas: #f7f5ef;
-  --color-canvas-subtle: #efeae0;
+  /* Surfaces & Backgrounds — Crisp Pearl Ivory */
+  --color-canvas: #f7f6f2;
+  --color-canvas-subtle: #eeece6;
   --color-surface: #ffffff;
-  --color-surface-tinted: #f1f5f3;
-  --color-surface-inset: #f5f2ec;
-  --color-surface-hover: #ece7dc;
+  --color-surface-tinted: #f4f1ea;
+  --color-surface-inset: #f2f0eb;
+  --color-surface-hover: #eae6dd;
 
   /* Borders */
-  --color-border: #e3ddd0;
-  --color-border-strong: #d1c8b6;
-  --color-border-focus: #0e4a38;
+  --color-border: #e4e0d6;
+  --color-border-strong: #d0cabd;
+  --color-border-focus: #c69a3b;
 
-  /* Primary — Tharteel Emerald Green */
-  --color-primary: #0e4a38;
-  --color-primary-hover: #0b3c2d;
-  --color-primary-active: #082e22;
-  --color-primary-soft: #e6f0ec;
+  /* Primary — Obsidian Charcoal-Black */
+  --color-primary: #141817;
+  --color-primary-hover: #222927;
+  --color-primary-active: #0a0c0c;
+  --color-primary-soft: #eceae4;
   --color-primary-contrast: #ffffff;
 
-  /* Secondary — Calm Sage Emerald */
-  --color-secondary: #2d6f5a;
-  --color-secondary-soft: #edf4f1;
-  --color-secondary-muted: #98b8ac;
+  /* Secondary — Graphite Stone */
+  --color-secondary: #3f4643;
+  --color-secondary-soft: #f0eee9;
+  --color-secondary-muted: #a1a5a2;
 
-  /* Brand Gold Accent */
-  --color-gold: #c59a3f;
-  --color-gold-hover: #b08730;
-  --color-gold-soft: #f8f0dc;
-  --color-gold-border: #e6d2a2;
+  /* Brand Burnished Gold Accent */
+  --color-gold: #c69a3b;
+  --color-gold-hover: #b0862c;
+  --color-gold-soft: #f9f1dc;
+  --color-gold-border: #e4ce97;
 
   /* Supporting Accents */
-  --color-accent-blue: #3f6f8f;
-  --color-accent-blue-soft: #e9f1f6;
-  --color-accent-amber: #b87a2d;
-  --color-accent-amber-soft: #faf1e2;
-  --color-accent-violet: #685c94;
-  --color-accent-violet-soft: #efecf7;
-  --color-accent-danger: #b5453b;
+  --color-accent-blue: #366282;
+  --color-accent-blue-soft: #e9f0f5;
+  --color-accent-amber: #b57526;
+  --color-accent-amber-soft: #faf0df;
+  --color-accent-violet: #62548a;
+  --color-accent-violet-soft: #efecf6;
+  --color-accent-danger: #ad3f38;
   --color-accent-danger-soft: #faeae8;
 
   /* Typography */
-  --color-text: #16221c;
-  --color-text-secondary: #48564f;
-  --color-text-muted: #6c7972;
+  --color-text: #121514;
+  --color-text-secondary: #474d4a;
+  --color-text-muted: #6e7370;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-arabic: 'Amiri', 'Traditional Arabic', Georgia, serif;
 
@@ -63,11 +63,11 @@
   --radius-pill: 9999px;
 
   /* Elevation — Soft & Architectural */
-  --shadow-card: 0 1px 2px rgba(14, 42, 33, 0.04), 0 4px 14px -4px rgba(14, 42, 33, 0.05);
-  --shadow-card-hover: 0 6px 22px -6px rgba(14, 42, 33, 0.11), 0 2px 6px -2px rgba(14, 42, 33, 0.05);
-  --shadow-control: 0 1px 2px rgba(14, 42, 33, 0.05);
-  --shadow-primary: 0 2px 10px -2px rgba(14, 74, 56, 0.36);
-  --shadow-dropdown: 0 10px 30px -8px rgba(14, 42, 33, 0.16), 0 2px 8px -2px rgba(14, 42, 33, 0.06);
+  --shadow-card: 0 1px 2px rgba(18, 21, 20, 0.04), 0 4px 14px -4px rgba(18, 21, 20, 0.06);
+  --shadow-card-hover: 0 6px 22px -6px rgba(18, 21, 20, 0.12), 0 2px 6px -2px rgba(18, 21, 20, 0.05);
+  --shadow-control: 0 1px 2px rgba(18, 21, 20, 0.05);
+  --shadow-primary: 0 4px 14px -3px rgba(20, 24, 23, 0.34);
+  --shadow-dropdown: 0 12px 32px -8px rgba(18, 21, 20, 0.18), 0 2px 8px -2px rgba(18, 21, 20, 0.06);
 
   /* Motion */
   --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
@@ -162,6 +162,15 @@
   font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   font-style: italic;
   font-weight: 400;
+}
+
+.font-monu {
+  font-family: 'Mali', 'Comic Sans MS', cursive, sans-serif;
+}
+
+.monu-dot-grid {
+  background-image: radial-gradient(rgba(198, 154, 59, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 .no-scrollbar {
@@ -330,6 +339,20 @@
   animation: tharteel-trophy-pop 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
 }
 
+@keyframes huda-loading-bar {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(270%);
+  }
+}
+
+.animate-loading-bar {
+  animation: huda-loading-bar 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
 /* Respect user reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -343,5 +366,25 @@
 
   .card-shadow-hover:hover {
     transform: none;
+  }
+}
+
+/* Clean print / Save-as-PDF layout (especially for Read Quran Arabic script) */
+@media print {
+  aside,
+  header,
+  footer,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  body,
+  html {
+    background: #ffffff !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
   }
 }

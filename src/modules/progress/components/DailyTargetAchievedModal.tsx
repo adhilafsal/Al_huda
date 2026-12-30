@@ -18,7 +18,7 @@ interface ConfettiPiece {
 const CONFETTI_COLORS = [
   '#c59a3f', // Tharteel gold
   '#f0d28a', // Light gold
-  '#0e4a38', // Deep emerald
+  '#141817', // Obsidian
   '#2d6f5a', // Sage emerald
   '#7fb5a1', // Soft mint
   '#fbf8f2', // Warm ivory
@@ -75,7 +75,7 @@ export function DailyTargetAchievedModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="daily-target-achieved-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0e2a21]/45 backdrop-blur-[2px] animate-backdrop-enter overflow-hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#121514]/50 backdrop-blur-[2px] animate-backdrop-enter overflow-hidden"
       onClick={onClose}
     >
       {/* Pure-CSS Tharteel Emerald, Gold & Ivory Confetti Layer */}
@@ -109,7 +109,7 @@ export function DailyTargetAchievedModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Tharteel emerald & gold celebration strip */}
-        <div className="relative bg-[#0e3b2e] px-6 pt-7 pb-6 text-center text-white border-b-2 border-[#c59a3f]">
+        <div className="relative bg-[#141817] px-6 pt-7 pb-6 text-center text-white border-b-2 border-[#c69a3b]">
           <button
             type="button"
             onClick={onClose}

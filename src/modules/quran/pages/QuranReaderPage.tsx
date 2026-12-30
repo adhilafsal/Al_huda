@@ -1,5 +1,5 @@
-import { Bookmark, BookOpen, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Bookmark, BookOpen, FileText, Printer, Volume2, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../../components/layout';
 import { Button, Card, EmptyState } from '../../../components/ui';
@@ -9,16 +9,22 @@ import { useRecitation } from '../../../context/RecitationContext';
 import { computeStudentSequentialProgress } from '../../progress/utils/sequentialKhatmEngine';
 import { recitationRecordService } from '../../recitation/services';
 import {
+  buildAyahAudioUrl,
+  getSavedReciterId,
   JuzSelector,
+  QuranAudioBar,
+  QuranPdfViewer,
   QuranReader,
+  QuranReciterPicker,
   QuranToolbar,
   ReadingPreferences,
+  saveReciterId,
   SurahSelector,
 } from '../components';
 import { TOTAL_JUZS, TOTAL_PAGES, TOTAL_SURAHS } from '../constants';
 import { useQuranEdition, useQuranMetadata, useReadingPreferences } from '../hooks';
 import { readerPreferencesService } from '../services';
-import type { LastOpenedPosition, NavigationMode, SurahMeta } from '../types';
+import type { AyahMeta, LastOpenedPosition, NavigationMode, SurahMeta } from '../types';
 
 export function QuranReaderPage() {
   const { user } = useAuth();
@@ -42,6 +48,7 @@ export function QuranReaderPage() {
     error: editionError,
   } = useQuranEdition(preferences.translationEdition, preferences.showTranslation);
 
+  const [viewMode, setViewMode] = useState<'reader' | 'pdf'>('reader');
   const [mode, setMode] = useState<NavigationMode>('surah');
   const [surahNumber, setSurahNumber] = useState<number>(1);
   const [juzNumber, setJuzNumber] = useState<number>(1);
@@ -55,6 +62,16 @@ export function QuranReaderPage() {
   // Optional range selection inside reader for clean handoff to Log Recitation (Phase 4 ready)
   const [rangeAnchor, setRangeAnchor] = useState<number | null>(null);
   const [rangeEnd, setRangeEnd] = useState<number | null>(null);
+
+  // Audio recitation player state (powered by Islamic Network CDN)
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [reciterId, setReciterId] = useState<string>(() => getSavedReciterId());
+  const [audioActiveGlobal, setAudioActiveGlobal] = useState<number | null>(null);
+  const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
+  const [isAudioLoading, setIsAudioLoading] = useState<boolean>(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
+  const [audioProgress, setAudioProgress] = useState<number>(0);
+  const [autoAdvance, setAutoAdvance] = useState<boolean>(true);
 
   // Sync URL query params (e.g., ?surah=2&ayah=255 or ?juz=30 or ?page=604)
   useEffect(() => {
@@ -265,24 +282,238 @@ export function QuranReaderPage() {
     );
   }
 
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => {
+      audioRef.current?.pause();
+      audioRef.current = null;
+    };
+  }, []);
+
+  const playGlobalAyah = useCallback(
+    (globalNumber: number, nextReciterId = reciterId) => {
+      setAudioError(null);
+      setAudioActiveGlobal(globalNumber);
+      setAudioProgress(0);
+      setIsAudioLoading(true);
+
+      const url = buildAyahAudioUrl(nextReciterId, globalNumber);
+      if (!audioRef.current) {
+        audioRef.current = new Audio();
+      }
+      const audio = audioRef.current;
+      audio.src = url;
+      audio.load();
+
+      void audio
+        .play()
+        .then(() => {
+          setIsAudioPlaying(true);
+          setIsAudioLoading(false);
+        })
+        .catch(() => {
+          setIsAudioPlaying(false);
+          setIsAudioLoading(false);
+          setAudioError('Audio unavailable — check internet connection.');
+        });
+
+      const targetMeta = engine?.getAyahByGlobal(globalNumber);
+      if (targetMeta) {
+        document
+          .getElementById(`ayah-${targetMeta.surahNumber}-${targetMeta.ayahNumber}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    },
+    [reciterId, engine],
+  );
+
+  // Sync audio element events for progress & auto-advance
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const onTimeUpdate = () => {
+      if (audio.duration > 0) {
+        setAudioProgress((audio.currentTime / audio.duration) * 100);
+      }
+    };
+    const onEnded = () => {
+      setIsAudioPlaying(false);
+      setAudioProgress(100);
+      if (!autoAdvance || audioActiveGlobal === null) return;
+      const idx = activeAyahs.findIndex((a) => a.globalNumber === audioActiveGlobal);
+      if (idx >= 0 && idx < activeAyahs.length - 1) {
+        playGlobalAyah(activeAyahs[idx + 1].globalNumber);
+      }
+    };
+    const onError = () => {
+      setIsAudioPlaying(false);
+      setIsAudioLoading(false);
+      setAudioError('Unable to stream ayah audio.');
+    };
+
+    audio.addEventListener('timeupdate', onTimeUpdate);
+    audio.addEventListener('ended', onEnded);
+    audio.addEventListener('error', onError);
+    return () => {
+      audio.removeEventListener('timeupdate', onTimeUpdate);
+      audio.removeEventListener('ended', onEnded);
+      audio.removeEventListener('error', onError);
+    };
+  }, [audioActiveGlobal, autoAdvance, activeAyahs, playGlobalAyah]);
+
+  const handleToggleAyahAudio = (meta: AyahMeta) => {
+    const audio = audioRef.current;
+    if (audioActiveGlobal === meta.globalNumber && audio) {
+      if (isAudioPlaying) {
+        audio.pause();
+        setIsAudioPlaying(false);
+      } else {
+        void audio
+          .play()
+          .then(() => {
+            setIsAudioPlaying(true);
+            setAudioError(null);
+          })
+          .catch(() => playGlobalAyah(meta.globalNumber));
+      }
+      return;
+    }
+    playGlobalAyah(meta.globalNumber);
+  };
+
+  const handleCloseAudio = () => {
+    audioRef.current?.pause();
+    setIsAudioPlaying(false);
+    setIsAudioLoading(false);
+    setAudioActiveGlobal(null);
+    setAudioProgress(0);
+    setAudioError(null);
+  };
+
+  const handleAudioStep = (delta: -1 | 1) => {
+    if (activeAyahs.length === 0) return;
+    const idx = activeAyahs.findIndex((a) => a.globalNumber === audioActiveGlobal);
+    const nextIdx =
+      idx === -1 ? 0 : Math.max(0, Math.min(activeAyahs.length - 1, idx + delta));
+    playGlobalAyah(activeAyahs[nextIdx].globalNumber);
+  };
+
+  const audioTrackLabel = useMemo(() => {
+    if (audioActiveGlobal === null || !engine) return currentLabel;
+    const meta = engine.getAyahByGlobal(audioActiveGlobal);
+    if (!meta) return currentLabel;
+    const s = surahMap.get(meta.surahNumber);
+    return `${s?.name ?? `Surah ${meta.surahNumber}`} · ${meta.surahNumber}:${meta.ayahNumber}`;
+  }, [audioActiveGlobal, engine, surahMap, currentLabel]);
+
+  const handleReciterChange = (next: string) => {
+    setReciterId(next);
+    saveReciterId(next);
+    if (audioActiveGlobal !== null) {
+      playGlobalAyah(audioActiveGlobal, next);
+    }
+  };
+
+  const handlePrintCurrentReader = () => {
+    setViewMode('reader');
+    window.setTimeout(() => window.print(), 180);
+  };
+
   return (
     <div className="space-y-5">
       <PageHeader
         title="Read Quran"
-        className="mb-1"
+        className="mb-1 print:hidden"
         actions={
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() =>
-              handleJumpToSurahAyah(seqProgress.nextExpectedSurah, seqProgress.nextExpectedAyah)
-            }
-          >
-            Go to Surah {seqProgress.nextExpectedSurah}:{seqProgress.nextExpectedAyah}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Reader vs PDF toggle */}
+            <div className="inline-flex items-center rounded-[11px] border border-border bg-surface p-1 shadow-xs">
+              <button
+                type="button"
+                onClick={() => setViewMode('reader')}
+                className={[
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-xs font-semibold transition-all cursor-pointer',
+                  viewMode === 'reader'
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'text-ink-secondary hover:text-ink',
+                ].join(' ')}
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Reader</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('pdf')}
+                className={[
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-xs font-semibold transition-all cursor-pointer',
+                  viewMode === 'pdf'
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'text-ink-secondary hover:text-ink',
+                ].join(' ')}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>PDF</span>
+              </button>
+            </div>
+
+            {viewMode === 'reader' && (
+              <>
+                <QuranReciterPicker
+                  reciterId={reciterId}
+                  onReciterChange={handleReciterChange}
+                />
+                <Button
+                  size="sm"
+                  variant={audioActiveGlobal !== null ? 'primary' : 'outline'}
+                  leftIcon={<Volume2 className="w-3.5 h-3.5" />}
+                  onClick={() => {
+                    if (audioActiveGlobal !== null) {
+                      const activeMeta = engine?.getAyahByGlobal(audioActiveGlobal);
+                      if (activeMeta) handleToggleAyahAudio(activeMeta);
+                    } else if (activeAyahs.length > 0) {
+                      playGlobalAyah(activeAyahs[0].globalNumber);
+                    }
+                  }}
+                >
+                  {isAudioPlaying ? 'Pause' : 'Listen'}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  leftIcon={<Printer className="w-3.5 h-3.5" />}
+                  onClick={handlePrintCurrentReader}
+                >
+                  Save PDF
+                </Button>
+              </>
+            )}
+
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setViewMode('reader');
+                handleJumpToSurahAyah(
+                  seqProgress.nextExpectedSurah,
+                  seqProgress.nextExpectedAyah,
+                );
+              }}
+            >
+              Go to Surah {seqProgress.nextExpectedSurah}:{seqProgress.nextExpectedAyah}
+            </Button>
+          </div>
         }
       />
 
+      {viewMode === 'pdf' ? (
+        <QuranPdfViewer
+          initialPage={activeAyahs[0]?.page ?? pageNumber}
+          currentLabel={currentLabel}
+          onPrintCurrentReader={handlePrintCurrentReader}
+        />
+      ) : (
+        <>
       {/* Main Toolbar */}
       <QuranToolbar
         mode={mode}
@@ -470,6 +701,8 @@ export function QuranReaderPage() {
           highlightedKey={highlightedKey}
           selectedRangeGlobalStart={selectedGlobalStart}
           selectedRangeGlobalEnd={selectedGlobalEnd}
+          audioActiveGlobal={audioActiveGlobal}
+          isAudioPlaying={isAudioPlaying}
           canPrev={canPrev}
           canNext={canNext}
           prevLabel={prevLabel}
@@ -478,6 +711,30 @@ export function QuranReaderPage() {
           onNext={handleNext}
           onToggleBookmark={(sNum, aNum, sName) => void handleToggleBookmark(sNum, aNum, sName)}
           onSelectAyahForRange={handleSelectAyahForRange}
+          onToggleAudio={handleToggleAyahAudio}
+        />
+      )}
+        </>
+      )}
+
+      {audioActiveGlobal !== null && viewMode === 'reader' && (
+        <QuranAudioBar
+          reciterId={reciterId}
+          onReciterChange={handleReciterChange}
+          currentLabel={audioTrackLabel}
+          isPlaying={isAudioPlaying}
+          isLoading={isAudioLoading}
+          error={audioError}
+          progressPercent={audioProgress}
+          autoAdvance={autoAdvance}
+          onToggleAutoAdvance={() => setAutoAdvance((prev) => !prev)}
+          onTogglePlay={() => {
+            const activeMeta = engine?.getAyahByGlobal(audioActiveGlobal);
+            if (activeMeta) handleToggleAyahAudio(activeMeta);
+          }}
+          onPrev={() => handleAudioStep(-1)}
+          onNext={() => handleAudioStep(1)}
+          onClose={handleCloseAudio}
         />
       )}
     </div>

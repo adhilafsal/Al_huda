@@ -1,5 +1,5 @@
 import {
-  Ban,
+  Award,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -8,10 +8,10 @@ import {
   Eye,
   History,
   KeyRound,
-  PauseCircle,
+  Layers,
   Search,
+  TrendingUp,
   Upload,
-  UserCheck,
   UserPlus,
   Users,
   X,
@@ -44,7 +44,6 @@ import { computeStudentSequentialProgress } from '../../progress/utils';
 import { useQuranMetadata } from '../../quran';
 import { useNavigate } from 'react-router-dom';
 import {
-  AccountStatusBadge,
   ConfirmStatusDialog,
   PasswordResetModal,
   StudentAuditModal,
@@ -404,7 +403,7 @@ export function AdminStudentsPage() {
       {feedback && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-[12px] bg-primary-soft border border-[#c6ded3] px-4 py-2.5 text-xs font-medium text-primary"
+          className="flex items-center gap-2 rounded-[12px] bg-primary-soft border border-[#ded8ca] px-4 py-2.5 text-xs font-medium text-primary"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{feedback}</span>
@@ -418,26 +417,34 @@ export function AdminStudentsPage() {
           label="Total Students"
           value={summary.total}
           tone="sage"
-          progress={summary.total ? Math.round((summary.active / summary.total) * 100) : 0}
           icon={<Users className="w-4.5 h-4.5" />}
         />
         <StatCard
-          label="Active Students"
-          value={summary.active}
-          tone="emerald"
-          icon={<UserCheck className="w-4.5 h-4.5" />}
-        />
-        <StatCard
-          label="Inactive Students"
-          value={summary.inactive}
+          label="Classes"
+          value={existingGroups.length}
           tone="blue"
-          icon={<PauseCircle className="w-4.5 h-4.5" />}
+          icon={<Layers className="w-4.5 h-4.5" />}
         />
         <StatCard
-          label="Suspended Students"
-          value={summary.suspended}
-          tone="amber"
-          icon={<Ban className="w-4.5 h-4.5" />}
+          label="Total Khatms"
+          value={enrichedStudents.reduce((s, r) => s + r.progress.completedKhatms, 0)}
+          tone="emerald"
+          icon={<Award className="w-4.5 h-4.5" />}
+        />
+        <StatCard
+          label="Avg Progress"
+          value={`${
+            enrichedStudents.length > 0
+              ? Number(
+                  (
+                    enrichedStudents.reduce((s, r) => s + r.progress.currentKhatmPercentage, 0) /
+                    enrichedStudents.length
+                  ).toFixed(1),
+                )
+              : 0
+          }%`}
+          tone="gold"
+          icon={<TrendingUp className="w-4.5 h-4.5" />}
         />
       </section>
 
@@ -487,24 +494,13 @@ export function AdminStudentsPage() {
 
       {/* Search, Filter & Sort Controls */}
       <Card padding="md">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Input
             label="Search Students"
             placeholder="Name, username, ID, or class…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             leftIcon={<Search className="w-3.5 h-3.5" />}
-          />
-          <Select
-            label="Account Status"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            options={[
-              { value: 'all', label: 'All Statuses' },
-              { value: 'active', label: 'Active' },
-              { value: 'inactive', label: 'Inactive' },
-              { value: 'suspended', label: 'Suspended' },
-            ]}
           />
           <Select
             label="Class"
@@ -571,7 +567,6 @@ export function AdminStudentsPage() {
                   </th>
                   <th className="py-3 px-4">Student</th>
                   <th className="py-3 px-4">Student ID & Class</th>
-                  <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Khatms</th>
                   <th className="py-3 px-4">Partial Progress</th>
                   <th className="py-3 px-4">Registered</th>
@@ -607,10 +602,6 @@ export function AdminStudentsPage() {
                         {student.studentId ?? '—'}
                       </div>
                       <div className="text-[11px] text-ink-muted">{student.groupName}</div>
-                    </td>
-
-                    <td className="py-3 px-4">
-                      <AccountStatusBadge status={student.status} />
                     </td>
 
                     <td className="py-3 px-4 text-right">
@@ -664,39 +655,6 @@ export function AdminStudentsPage() {
                         >
                           <KeyRound className="w-3.5 h-3.5" />
                         </button>
-                        {student.status !== 'active' && (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() =>
-                              setStatusConfirm({ student, targetStatus: 'active' })
-                            }
-                          >
-                            {student.status === 'suspended' ? 'Reactivate' : 'Activate'}
-                          </Button>
-                        )}
-                        {student.status === 'active' && (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() =>
-                                setStatusConfirm({ student, targetStatus: 'inactive' })
-                              }
-                            >
-                              Deactivate
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="danger"
-                              onClick={() =>
-                                setStatusConfirm({ student, targetStatus: 'suspended' })
-                              }
-                            >
-                              Suspend
-                            </Button>
-                          </>
-                        )}
                         <button
                           type="button"
                           title="View audit history"

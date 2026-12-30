@@ -321,7 +321,7 @@ export function AdminDailyCampaignSection({
       {batchStatus && (
         <div
           role="status"
-          className="rounded-[12px] bg-primary-soft border border-[#c6ded3] px-4 py-2 text-xs font-medium text-primary"
+          className="rounded-[12px] bg-primary-soft border border-[#ded8ca] px-4 py-2 text-xs font-medium text-primary"
         >
           {batchStatus}
         </div>
@@ -416,7 +416,7 @@ export function AdminDailyCampaignSection({
               type="checkbox"
               checked={onlyNonEmptyPdf}
               onChange={(e) => setOnlyNonEmptyPdf(e.target.checked)}
-              className="accent-[#0e4a38] rounded"
+              className="accent-[#141817] rounded"
             />
             <span>Separate PDF download: only classes with students</span>
           </label>
@@ -450,7 +450,7 @@ export function AdminDailyCampaignSection({
                       String(payload?.[0]?.payload?.fullLabel ?? '')
                     }
                   />
-                  <Bar dataKey="juzRead" name="Juz Read" fill="#0e4a38" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="juzRead" name="Juz Read" fill="#141817" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}

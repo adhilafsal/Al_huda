@@ -103,7 +103,7 @@ export function AnalyticsPage() {
                 stroke="#c59a3f"
                 strokeDasharray="4 4"
               />
-              <Bar dataKey="ayahs" name="Ayahs Read" fill="#0e4a38" radius={[8, 8, 0, 0]} maxBarSize={44} />
+              <Bar dataKey="ayahs" name="Ayahs Read" fill="#141817" radius={[8, 8, 0, 0]} maxBarSize={44} />
             </BarChart>
           </ResponsiveContainer>
         </div>

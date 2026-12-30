@@ -273,9 +273,9 @@ export function DatePickerField({
                     dayDisabled
                       ? 'text-ink-muted/35 cursor-not-allowed'
                       : isSelected
-                        ? 'bg-primary text-white font-bold shadow-[0_2px_8px_-2px_rgba(14,74,56,0.45)] cursor-pointer'
+                        ? 'bg-primary text-white font-bold shadow-[0_2px_8px_-2px_rgba(20,24,23,0.45)] cursor-pointer'
                         : isToday
-                          ? 'bg-gold-soft text-primary font-bold ring-1 ring-gold cursor-pointer hover:bg-primary-soft'
+                          ? 'bg-gold-soft text-primary font-bold ring-1 ring-gold cursor-pointer hover:bg-[#f2e4bd]'
                           : cell.inMonth
                             ? 'text-ink font-medium hover:bg-surface-hover cursor-pointer'
                             : 'text-ink-muted/50 hover:bg-surface-inset cursor-pointer',

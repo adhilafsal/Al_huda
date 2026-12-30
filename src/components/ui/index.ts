@@ -8,3 +8,4 @@ export * from './ProgressRing';
 export * from './Badge';
 export * from './Tabs';
 export * from './EmptyState';
+export * from './LoadingScreen';

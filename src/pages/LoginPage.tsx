@@ -210,7 +210,7 @@ export function LoginPage() {
           </button>
 
           {showDevAccounts && (
-            <div className="mt-3 pt-3 border-t border-[#d8e5db] space-y-2">
+            <div className="mt-3 pt-3 border-t border-[#e0dbd0] space-y-2">
               <p className="text-[11px] text-ink-muted px-1">
                 Simulated local credentials for Phase 2 testing. Click a row to autofill:
               </p>

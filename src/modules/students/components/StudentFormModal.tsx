@@ -3,7 +3,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Button, Input, Select } from '../../../components/ui';
 import { CLASS_NAMES, compareClassNames } from '../../groups/services/groupService';
 import type {
-  AccountStatus,
   CreateStudentInput,
   UpdateStudentInput,
   UserAccount,
@@ -36,7 +35,6 @@ export function StudentFormModal({
   const [groupName, setGroupName] = useState(
     initialStudent?.groupName ?? classOptions[0] ?? 'Class 1',
   );
-  const [status, setStatus] = useState<AccountStatus>(initialStudent?.status ?? 'active');
   const [initialPassword, setInitialPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [reason, setReason] = useState('');
@@ -64,7 +62,7 @@ export function StudentFormModal({
           username,
           studentId,
           groupName,
-          status,
+          status: 'active',
           initialPassword: initialPassword.trim() || undefined,
         });
       } else if (mode === 'edit' && initialStudent && onUpdate) {
@@ -149,36 +147,24 @@ export function StudentFormModal({
           />
 
           {mode === 'create' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <Select
-                label="Account Status"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as AccountStatus)}
-                options={[
-                  { value: 'active', label: 'Active' },
-                  { value: 'inactive', label: 'Inactive' },
-                  { value: 'suspended', label: 'Suspended' },
-                ]}
-              />
-              <Input
-                label="Initial Dev Password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Optional (min 6 chars)"
-                value={initialPassword}
-                onChange={(e) => setInitialPassword(e.target.value)}
-                hint="Blank uses default dev password"
-                rightIcon={
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="text-ink-muted hover:text-ink cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                }
-              />
-            </div>
+            <Input
+              label="Initial Password"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Optional (min 6 chars)"
+              value={initialPassword}
+              onChange={(e) => setInitialPassword(e.target.value)}
+              hint="Blank uses default password"
+              rightIcon={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="text-ink-muted hover:text-ink cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              }
+            />
           )}
 
           {mode === 'edit' && (

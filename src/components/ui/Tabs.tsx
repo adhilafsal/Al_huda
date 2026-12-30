@@ -33,7 +33,7 @@ export function Tabs({ items, activeId, onChange, className = '' }: TabsProps) {
         const sharedClass = [
           'inline-flex items-center justify-center gap-2 min-h-[40px] sm:min-h-[36px] px-3.5 sm:px-4 py-1.5 rounded-[12px] sm:rounded-[10px] text-xs sm:text-[13px] font-medium whitespace-nowrap transition-all duration-150 cursor-pointer shrink-0 flex-1 sm:flex-initial',
           isActive
-            ? 'bg-primary text-white shadow-[0_2px_8px_-2px_rgba(14,74,56,0.34)]'
+            ? 'bg-primary text-white shadow-[0_2px_8px_-2px_rgba(20,24,23,0.34)]'
             : 'text-ink-secondary hover:bg-surface-hover hover:text-ink',
         ].join(' ');
 
