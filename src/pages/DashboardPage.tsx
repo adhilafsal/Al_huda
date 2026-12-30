@@ -28,7 +28,7 @@ import {
 import { useAppData } from '../context/AppDataContext';
 import { useAuth } from '../context/AuthContext';
 import { getSurahByNumber, SURAHS } from '../data/surahs';
-import { useStudentProgress } from '../modules/progress';
+import { DailyTargetSection, useDailyTarget, useStudentProgress } from '../modules/progress';
 
 /**
  * Clean 5-card Student Journey Dashboard aligned to STRICT SEQUENTIAL KHATM tracking.
@@ -40,6 +40,7 @@ export function DashboardPage() {
   const [copiedNotice, setCopiedNotice] = useState(false);
 
   const progress = useStudentProgress(user?.id ?? 'student-1');
+  const dailyTarget = useDailyTarget(user?.id ?? 'student-1');
   const seq = progress.sequential;
 
   if (isLoading) {
@@ -67,7 +68,7 @@ export function DashboardPage() {
   })();
 
   const handleShare = async () => {
-    const shareText = `Ramadan Quran Tracker: ${seq.completedKhatms} completed Khatm(s) · Khatm #${seq.currentKhatmNumber} (${seq.currentKhatmPercentage}% complete, at Surah ${seq.nextExpectedSurah}:${seq.nextExpectedAyah}).`;
+    const shareText = `Tharteel — Quran Completion Campaign: ${seq.completedKhatms} completed Khatm(s) · Khatm #${seq.currentKhatmNumber} (${seq.currentKhatmPercentage}% complete, at Surah ${seq.nextExpectedSurah}:${seq.nextExpectedAyah}).`;
     try {
       await navigator.clipboard.writeText(shareText);
     } catch {
@@ -167,10 +168,7 @@ export function DashboardPage() {
               <Play className="w-4.5 h-4.5 fill-current ml-0.5" />
             </button>
             <div className="min-w-0">
-              <p className="text-xs text-ink-muted font-medium">
-                Khatm #{seq.currentKhatmNumber} · Next expected position
-              </p>
-              <p className="text-[15px] font-bold text-ink truncate mt-0.5">
+              <p className="text-[15px] font-bold text-ink truncate">
                 Surah {seq.nextExpectedSurah}
                 {nextSurah ? ` · ${nextSurah.name}` : ''}, Ayah {seq.nextExpectedAyah}
                 <span className="text-xs font-normal text-ink-muted">
@@ -220,6 +218,9 @@ export function DashboardPage() {
           },
         ]}
       />
+
+      {/* Daily Quran Reading Target (default 3 Juz/day) */}
+      <DailyTargetSection summary={dailyTarget} />
 
       {/* Your Progress section */}
       <div className="flex items-center justify-between pt-2">
@@ -276,7 +277,7 @@ export function DashboardPage() {
               <div
                 key={surah.number}
                 onClick={() => navigate(`/student/read-quran?surah=${surah.number}`)}
-                className="flex items-center gap-3.5 rounded-[12px] bg-surface-inset border border-border/60 px-3.5 py-2.5 hover:bg-surface-hover hover:border-border-strong transition-colors cursor-pointer"
+                className="group flex items-center gap-3 sm:gap-3.5 rounded-[12px] bg-surface-inset border border-border/70 px-3 sm:px-3.5 py-2.5 hover:bg-surface-hover hover:border-border-strong hover:-translate-y-[1px] transition-all duration-150 cursor-pointer"
               >
                 <SurahNumberBadge number={surah.number} status={status} />
 

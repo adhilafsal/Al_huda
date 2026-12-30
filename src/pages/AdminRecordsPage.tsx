@@ -30,6 +30,7 @@ import { SURAHS, getSurahByNumber } from '../data/surahs';
 import {
   analyzeRangeOverlap,
   FlagBadge,
+  formatRecitationTime,
   recitationRecordService,
   RecordDetailModal,
   type RecitationRecord,
@@ -297,7 +298,7 @@ export function AdminRecordsPage() {
                       <td className="py-3 px-4 tabular-nums">
                         <div className="font-medium text-ink">{record.date}</div>
                         <div className="text-[11px] text-ink-muted">
-                          {record.startTime}–{record.endTime}
+                          {formatRecitationTime(record)}
                         </div>
                       </td>
                       <td className="py-3 px-4">

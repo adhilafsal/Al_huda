@@ -104,7 +104,7 @@ export function StudentProfilePage() {
             />
 
             {saved && (
-              <div className="flex items-center gap-2 rounded-[10px] bg-primary-soft border border-[#f0cec0] px-3 py-2 text-xs font-medium text-primary">
+              <div className="flex items-center gap-2 rounded-[10px] bg-primary-soft border border-[#c6ded3] px-3 py-2 text-xs font-medium text-primary">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Daily reading goal updated.</span>
               </div>

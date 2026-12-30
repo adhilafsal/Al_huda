@@ -1,50 +1,56 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   RAMADAN QURAN TRACKER — MASTER DESIGN SYSTEM (QuranZen Visual Language)
+   THARTEEL — MASTER DESIGN SYSTEM (Emerald Green, Warm Gold & Ivory)
    Reusable semantic CSS variables for the entire application.
    ============================================================================ */
 
 :root {
-  /* Surfaces & Backgrounds */
-  --color-canvas: #fdf5f2;
-  --color-canvas-subtle: #f6ebe6;
+  /* Surfaces & Backgrounds — Warm Ivory */
+  --color-canvas: #f7f5ef;
+  --color-canvas-subtle: #efeae0;
   --color-surface: #ffffff;
-  --color-surface-tinted: #f9ebe5;
-  --color-surface-inset: #f7f0ec;
-  --color-surface-hover: #f2e5de;
+  --color-surface-tinted: #f1f5f3;
+  --color-surface-inset: #f5f2ec;
+  --color-surface-hover: #ece7dc;
 
   /* Borders */
-  --color-border: #ece0d9;
-  --color-border-strong: #ddccc2;
-  --color-border-focus: #d16337;
+  --color-border: #e3ddd0;
+  --color-border-strong: #d1c8b6;
+  --color-border-focus: #0e4a38;
 
-  /* Primary — Muted Emerald Green */
-  --color-primary: #d16337;
-  --color-primary-hover: #b95229;
-  --color-primary-active: #9f4420;
-  --color-primary-soft: #fae9e2;
+  /* Primary — Tharteel Emerald Green */
+  --color-primary: #0e4a38;
+  --color-primary-hover: #0b3c2d;
+  --color-primary-active: #082e22;
+  --color-primary-soft: #e6f0ec;
   --color-primary-contrast: #ffffff;
 
-  /* Secondary — Sage Green */
-  --color-secondary: #e08a65;
-  --color-secondary-soft: #f9eee9;
-  --color-secondary-muted: #e5b39c;
+  /* Secondary — Calm Sage Emerald */
+  --color-secondary: #2d6f5a;
+  --color-secondary-soft: #edf4f1;
+  --color-secondary-muted: #98b8ac;
 
-  /* Supporting Accents (Matched to QuranZen stat badges) */
-  --color-accent-blue: #527e9d;
-  --color-accent-blue-soft: #eaf1f6;
-  --color-accent-amber: #c9854c;
-  --color-accent-amber-soft: #faf0e6;
-  --color-accent-violet: #7b6ea6;
-  --color-accent-violet-soft: #f0edf7;
-  --color-accent-danger: #c0564b;
+  /* Brand Gold Accent */
+  --color-gold: #c59a3f;
+  --color-gold-hover: #b08730;
+  --color-gold-soft: #f8f0dc;
+  --color-gold-border: #e6d2a2;
+
+  /* Supporting Accents */
+  --color-accent-blue: #3f6f8f;
+  --color-accent-blue-soft: #e9f1f6;
+  --color-accent-amber: #b87a2d;
+  --color-accent-amber-soft: #faf1e2;
+  --color-accent-violet: #685c94;
+  --color-accent-violet-soft: #efecf7;
+  --color-accent-danger: #b5453b;
   --color-accent-danger-soft: #faeae8;
 
   /* Typography */
-  --color-text: #261f1c;
-  --color-text-secondary: #5f524c;
-  --color-text-muted: #8b7c75;
+  --color-text: #16221c;
+  --color-text-secondary: #48564f;
+  --color-text-muted: #6c7972;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-arabic: 'Amiri', 'Traditional Arabic', Georgia, serif;
 
@@ -56,15 +62,17 @@
   --radius-sm: 8px;
   --radius-pill: 9999px;
 
-  /* Elevation — Soft & Serene */
-  --shadow-card: 0 1px 2px rgba(38, 31, 28, 0.03), 0 4px 16px -4px rgba(38, 31, 28, 0.04);
-  --shadow-card-hover: 0 4px 20px -6px rgba(38, 31, 28, 0.08);
-  --shadow-control: 0 1px 2px rgba(38, 31, 28, 0.04);
-  --shadow-primary: 0 2px 8px -2px rgba(209, 99, 55, 0.35);
+  /* Elevation — Soft & Architectural */
+  --shadow-card: 0 1px 2px rgba(14, 42, 33, 0.04), 0 4px 14px -4px rgba(14, 42, 33, 0.05);
+  --shadow-card-hover: 0 6px 22px -6px rgba(14, 42, 33, 0.11), 0 2px 6px -2px rgba(14, 42, 33, 0.05);
+  --shadow-control: 0 1px 2px rgba(14, 42, 33, 0.05);
+  --shadow-primary: 0 2px 10px -2px rgba(14, 74, 56, 0.36);
+  --shadow-dropdown: 0 10px 30px -8px rgba(14, 42, 33, 0.16), 0 2px 8px -2px rgba(14, 42, 33, 0.06);
 
   /* Motion */
   --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
   --transition-base: 220ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-slow: 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Expose tokens to Tailwind CSS v4 utilities */
@@ -87,6 +95,11 @@
   --color-secondary: var(--color-secondary);
   --color-secondary-soft: var(--color-secondary-soft);
   --color-secondary-muted: var(--color-secondary-muted);
+
+  --color-gold: var(--color-gold);
+  --color-gold-hover: var(--color-gold-hover);
+  --color-gold-soft: var(--color-gold-soft);
+  --color-gold-border: var(--color-gold-border);
 
   --color-accent-blue: var(--color-accent-blue);
   --color-accent-blue-soft: var(--color-accent-blue-soft);
@@ -113,6 +126,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
 
   body {
@@ -120,17 +134,23 @@
     min-height: 100vh;
     background-color: var(--color-canvas);
     color: var(--color-text);
+    overflow-x: clip;
   }
 
-  /* Subtle accessible focus ring matching emerald theme */
+  /* Accessible visible focus ring matching Tharteel emerald theme */
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 
-  /* Smooth tabular numbers for stats and progress metrics */
+  /* Crisp tabular numerals for stats, charts, and rankings */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Gentle, consistent row hover transition inside data tables */
+  tbody tr {
+    transition: background-color var(--transition-fast);
   }
 }
 
@@ -150,14 +170,150 @@
 }
 
 .card-shadow-hover {
-  transition: box-shadow var(--transition-base), border-color var(--transition-base), transform var(--transition-base);
+  transition:
+    box-shadow var(--transition-base),
+    border-color var(--transition-base),
+    transform var(--transition-base);
 }
 
-.card-shadow-hover:hover {
-  box-shadow: var(--shadow-card-hover);
-  border-color: var(--color-border-strong);
+@media (hover: hover) {
+  .card-shadow-hover:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--color-border-strong);
+    transform: translateY(-2px);
+  }
 }
 
 .primary-shadow {
   box-shadow: var(--shadow-primary);
+}
+
+.dropdown-shadow {
+  box-shadow: var(--shadow-dropdown);
+}
+
+/* Purposeful subtle micro-interactions (transform & opacity only) */
+@keyframes tharteel-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tharteel-modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes tharteel-dropdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tharteel-drawer-enter {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes tharteel-backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-page-enter {
+  animation: tharteel-page-enter var(--transition-base) both;
+}
+
+.animate-modal-enter {
+  animation: tharteel-modal-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-dropdown-enter {
+  animation: tharteel-dropdown-enter var(--transition-fast) both;
+}
+
+.animate-drawer-enter {
+  animation: tharteel-drawer-enter var(--transition-base) both;
+}
+
+.animate-backdrop-enter {
+  animation: tharteel-backdrop-enter 180ms ease-out both;
+}
+
+@keyframes tharteel-confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -16px, 0) rotate(0deg) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x, 24px), 108vh, 0) rotate(var(--spin, 540deg)) scale(0.85);
+  }
+}
+
+@keyframes tharteel-trophy-pop {
+  0% {
+    transform: scale(0.65);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-confetti-piece {
+  animation: tharteel-confetti-fall var(--duration, 2.6s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0s) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-trophy-pop {
+  animation: tharteel-trophy-pop 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card-shadow-hover:hover {
+    transform: none;
+  }
 }

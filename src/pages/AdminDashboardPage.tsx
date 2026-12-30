@@ -25,7 +25,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useRecitation } from '../context/RecitationContext';
 import { getSurahByNumber } from '../data/surahs';
-import { FlagBadge, recitationRecordService } from '../modules/recitation';
+import { AdminDailyCampaignSection } from '../modules/progress';
+import { FlagBadge, formatRecitationTime, recitationRecordService } from '../modules/recitation';
 import { services } from '../services';
 import type { UserAccount } from '../types';
 import { ROLE_LABELS } from '../utils/rbac';
@@ -108,6 +109,9 @@ export function AdminDashboardPage() {
         />
       </section>
 
+      {/* Live Daily Campaign Performance (3 Juz/day target) */}
+      <AdminDailyCampaignSection students={students} isSuperAdmin={isSuperAdmin} />
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Most Active Students (Admin-only) */}
         <Card padding="lg" className="lg:col-span-5 space-y-3">
@@ -170,7 +174,7 @@ export function AdminDashboardPage() {
                       {rec.studentName ?? rec.studentId} · {sName} {rec.startAyah}–{rec.endAyah}
                     </div>
                     <div className="text-[10.5px] text-ink-muted tabular-nums">
-                      {rec.date} · {rec.startTime}–{rec.endTime} · {rec.totalAyahs} ayahs
+                      {rec.date} · {formatRecitationTime(rec)} · {rec.totalAyahs} ayahs
                     </div>
                   </div>
                   <FlagBadge flag={rec.flag} />

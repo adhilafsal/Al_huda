@@ -514,7 +514,7 @@ export function AdminCompetitionPage() {
           className={[
             'flex items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-sm font-medium',
             feedback.type === 'success'
-              ? 'border-[#f0cec0] bg-primary-soft text-primary'
+              ? 'border-[#c6ded3] bg-primary-soft text-primary'
               : 'border-[#ecc9c5] bg-accent-danger-soft text-accent-danger',
           ].join(' ')}
         >
@@ -531,7 +531,7 @@ export function AdminCompetitionPage() {
       )}
 
       {/* Privacy & Institutional Banner */}
-      <Card padding="sm" className="bg-surface-tinted border-[#f2dcd3]">
+      <Card padding="sm" className="bg-surface-tinted border-[#cfe0d8]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-sm text-ink-secondary">
             <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
@@ -843,7 +843,7 @@ export function AdminCompetitionPage() {
                       </div>
                       <div className="text-[11px] font-medium text-ink-muted">Participants</div>
                     </div>
-                    <div className="rounded-[12px] bg-primary-soft px-3.5 py-2.5 text-center border border-[#f0cec0]">
+                    <div className="rounded-[12px] bg-primary-soft px-3.5 py-2.5 text-center border border-[#c6ded3]">
                       <div className="text-lg font-bold text-primary tabular-nums">
                         {displayKhatms}
                       </div>
@@ -1259,7 +1259,7 @@ export function AdminCompetitionPage() {
 
             {/* Target Progress Summary */}
             {detailMetrics && !detailCompetition.finalResultsSnapshot && (
-              <Card padding="sm" className="bg-surface-tinted border-[#f2dcd3]">
+              <Card padding="sm" className="bg-surface-tinted border-[#cfe0d8]">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <span className="text-xs font-semibold text-ink">
                     Individual Target Achievement ({detailMetrics.studentsMeetingTarget} /{' '}

@@ -209,7 +209,7 @@ export function WinnerFinalizationPanel({
     <div className="space-y-6">
       {/* Status Banner */}
       {finalizedResults ? (
-        <Card padding="sm" className="bg-surface-tinted border-[#f0cec0]">
+        <Card padding="sm" className="bg-surface-tinted border-[#c6ded3]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">

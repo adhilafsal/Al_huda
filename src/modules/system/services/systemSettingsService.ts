@@ -65,6 +65,13 @@ function validateSettings(next: SystemSettings): void {
     throw new Error('Default Khatm target must be at least 1.');
   }
   if (
+    !Number.isInteger(next.competitionDefaults.dailyJuzTarget) ||
+    next.competitionDefaults.dailyJuzTarget < 1 ||
+    next.competitionDefaults.dailyJuzTarget > 30
+  ) {
+    throw new Error('Daily Juz target must be a whole number between 1 and 30.');
+  }
+  if (
     !Number.isInteger(next.accountSecurity.sessionDurationHours) ||
     next.accountSecurity.sessionDurationHours < 1 ||
     next.accountSecurity.sessionDurationHours > 24

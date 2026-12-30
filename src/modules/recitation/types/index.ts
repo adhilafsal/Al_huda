@@ -28,13 +28,76 @@ export type AuditAction =
   | 'excluded'
   | 'restored';
 
+export type PrayerTime = 'subh' | 'zuhr' | 'asar' | 'magrib' | 'isha';
+
+export interface PrayerTimeOption {
+  value: PrayerTime;
+  label: string;
+  /** Canonical HH:mm sort anchor so chronological sorting stays Subh → Zuhr → Asar → Magrib → Isha. */
+  sortTime: string;
+}
+
+export const PRAYER_TIMES: readonly PrayerTimeOption[] = [
+  { value: 'subh', label: 'Subh', sortTime: '05:00' },
+  { value: 'zuhr', label: 'Zuhr', sortTime: '12:30' },
+  { value: 'asar', label: 'Asar', sortTime: '16:00' },
+  { value: 'magrib', label: 'Magrib', sortTime: '18:30' },
+  { value: 'isha', label: 'Isha', sortTime: '20:00' },
+];
+
+export const PRAYER_TIME_LABELS: Record<PrayerTime, string> = {
+  subh: 'Subh',
+  zuhr: 'Zuhr',
+  asar: 'Asar',
+  magrib: 'Magrib',
+  isha: 'Isha',
+};
+
+export const PRAYER_TIME_SORT_MAP: Record<PrayerTime, string> = {
+  subh: '05:00',
+  zuhr: '12:30',
+  asar: '16:00',
+  magrib: '18:30',
+  isha: '20:00',
+};
+
+export function inferPrayerTimeFromTime(timeStr?: string): PrayerTime {
+  if (!timeStr) return 'subh';
+  const normalized = timeStr.trim().toLowerCase();
+  if (normalized in PRAYER_TIME_LABELS) return normalized as PrayerTime;
+  const match = /^(\d{1,2}):(\d{2})/.exec(normalized);
+  if (!match) return 'subh';
+  const totalMinutes = Number(match[1]) * 60 + Number(match[2]);
+  if (totalMinutes < 11 * 60) return 'subh';
+  if (totalMinutes < 15 * 60) return 'zuhr';
+  if (totalMinutes < 18 * 60) return 'asar';
+  if (totalMinutes < 19 * 60 + 30) return 'magrib';
+  return 'isha';
+}
+
+export function formatRecitationTime(
+  record: Pick<RecitationRecord, 'prayerTime' | 'startTime' | 'endTime'>,
+): string {
+  if (record.prayerTime && record.prayerTime in PRAYER_TIME_LABELS) {
+    return PRAYER_TIME_LABELS[record.prayerTime];
+  }
+  const normalized = record.startTime?.trim().toLowerCase();
+  if (normalized && normalized in PRAYER_TIME_LABELS) {
+    return PRAYER_TIME_LABELS[normalized as PrayerTime];
+  }
+  return record.startTime && record.endTime
+    ? `${record.startTime}–${record.endTime}`
+    : record.startTime || '—';
+}
+
 export interface RecitationRecord {
   id: string;
   studentId: string;
   studentName?: string;
   username?: string;
   date: string; // YYYY-MM-DD
-  startTime: string; // HH:mm
+  prayerTime?: PrayerTime;
+  startTime: string; // HH:mm (canonical sort anchor for prayer time)
   endTime: string; // HH:mm
   startPosition: number; // Canonical inclusive global ayah (1..6236)
   endPosition: number; // Canonical inclusive global ayah (1..6236)
@@ -158,6 +221,7 @@ export interface SubmitRecitationInput {
   studentName: string;
   username: string;
   date: string;
+  prayerTime?: PrayerTime;
   startTime: string;
   endTime: string;
   range: ResolvedRecitationRange;

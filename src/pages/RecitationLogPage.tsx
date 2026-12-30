@@ -4,7 +4,6 @@ import {
   BookOpen,
   CheckCircle2,
   ClipboardList,
-  Lock,
   Send,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -22,15 +21,25 @@ import {
 } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { useRecitation } from '../context/RecitationContext';
-import { useStudentProgress } from '../modules/progress';
+import {
+  computeStudentDailyTargetSummary,
+  DailyTargetAchievedModal,
+  useStudentProgress,
+  type StudentDailyTargetSummary,
+} from '../modules/progress';
+import { getSystemSettingsSync } from '../modules/system/services/systemSettingsService';
 import {
   useQuranMetadata,
   type RecitationHandoffPayload,
 } from '../modules/quran';
 import {
   FlagBadge,
+  inferPrayerTimeFromTime,
+  PRAYER_TIME_SORT_MAP,
+  PRAYER_TIMES,
   recitationRecordService,
   resolveRecitationRange,
+  type PrayerTime,
   type RecitationRecord,
 } from '../modules/recitation';
 
@@ -70,16 +79,13 @@ export function RecitationLogPage() {
   }, [location.state, editId]);
 
   const [date, setDate] = useState(todayDate);
-  const [startTime, setStartTime] = useState('06:00');
-  const [endTime, setEndTime] = useState('06:30');
+  const [prayerTime, setPrayerTime] = useState<PrayerTime>('subh');
   const [notes, setNotes] = useState('');
   const [source, setSource] = useState<'manual' | 'quran_reader'>('manual');
 
   // Strict sequential starting position (locked to student cursor for new sessions!)
   const lockedStartSurah = editingRecord ? editingRecord.startSurah : seq.nextExpectedSurah || 1;
   const lockedStartAyah = editingRecord ? editingRecord.startAyah : seq.nextExpectedAyah || 1;
-  const lockedStartPage = editingRecord ? editingRecord.startPage : seq.nextExpectedPage || 1;
-  const lockedStartJuz = editingRecord ? editingRecord.startJuz : seq.nextExpectedJuz || 1;
 
   // Student ONLY chooses the ending position!
   const [endSurah, setEndSurah] = useState<string>('2');
@@ -91,13 +97,15 @@ export function RecitationLogPage() {
     record: RecitationRecord;
     completedKhatm: boolean;
   } | null>(null);
+  const [celebrationSummary, setCelebrationSummary] = useState<StudentDailyTargetSummary | null>(
+    null,
+  );
 
   // Initialize ending position cleanly from cursor, handoff, or edited record
   useEffect(() => {
     if (editingRecord) {
       setDate(editingRecord.date);
-      setStartTime(editingRecord.startTime);
-      setEndTime(editingRecord.endTime);
+      setPrayerTime(editingRecord.prayerTime ?? inferPrayerTimeFromTime(editingRecord.startTime));
       setEndSurah(String(editingRecord.endSurah));
       setEndAyah(String(editingRecord.endAyah));
       setNotes(editingRecord.notes ?? '');
@@ -152,6 +160,18 @@ export function RecitationLogPage() {
       return;
     }
 
+    const canonicalTime = PRAYER_TIME_SORT_MAP[prayerTime];
+    const settings = getSystemSettingsSync();
+    const targetOptions = {
+      dailyTarget: settings.competitionDefaults.dailyJuzTarget,
+      timeZone: settings.institution.timeZone,
+      todayIso: date,
+      engine: engine ?? undefined,
+    };
+    const beforeDaily = !editingRecord
+      ? computeStudentDailyTargetSummary(user.id, records, targetOptions)
+      : null;
+
     setSubmitError('');
     setIsSubmitting(true);
     try {
@@ -163,8 +183,9 @@ export function RecitationLogPage() {
           actorName: user.fullName,
           actorRole: user.role,
           date,
-          startTime,
-          endTime,
+          prayerTime,
+          startTime: canonicalTime,
+          endTime: canonicalTime,
           range: resolvedRange,
           referenceMethod: 'surah_ayah',
           notes,
@@ -175,14 +196,32 @@ export function RecitationLogPage() {
           studentName: user.fullName,
           username: user.username,
           date,
-          startTime,
-          endTime,
+          prayerTime,
+          startTime: canonicalTime,
+          endTime: canonicalTime,
           range: resolvedRange,
           referenceMethod: 'surah_ayah',
           source,
           notes,
           enforceSequential: true,
         });
+      }
+
+      if (!editingRecord && beforeDaily) {
+        const afterDaily = computeStudentDailyTargetSummary(
+          user.id,
+          [result, ...records],
+          targetOptions,
+        );
+        const wasAchieved =
+          beforeDaily.today.status === 'target_achieved' ||
+          beforeDaily.today.status === 'target_exceeded';
+        const isNowAchieved =
+          afterDaily.today.status === 'target_achieved' ||
+          afterDaily.today.status === 'target_exceeded';
+        if (!wasAchieved && isNowAchieved) {
+          setCelebrationSummary(afterDaily);
+        }
       }
 
       recitationRecordService.clearReaderHandoffDraft();
@@ -235,7 +274,7 @@ export function RecitationLogPage() {
             </p>
           </div>
 
-          <div className="rounded-[14px] bg-surface-tinted border border-[#f2dcd3] p-4 text-xs text-left space-y-2 tabular-nums">
+          <div className="rounded-[14px] bg-surface-tinted border border-[#cfe0d8] p-4 text-xs text-left space-y-2 tabular-nums">
             <div className="flex justify-between">
               <span className="text-ink-muted">Recorded Range</span>
               <span className="font-semibold text-ink">
@@ -252,7 +291,7 @@ export function RecitationLogPage() {
               <span className="text-ink-muted">Total Ayahs</span>
               <span className="font-bold text-primary">{rec.totalAyahs} ayahs</span>
             </div>
-            <div className="flex justify-between pt-2 border-t border-[#d6e4d9]">
+            <div className="flex justify-between pt-2 border-t border-[#cfe0d8]">
               <span className="text-ink-secondary font-medium">Next Expected Position</span>
               <span className="font-bold text-primary">
                 Khatm #{seq.currentKhatmNumber} · Surah {seq.nextExpectedSurah}:{seq.nextExpectedAyah}
@@ -281,6 +320,13 @@ export function RecitationLogPage() {
             </Button>
           </div>
         </Card>
+
+        <DailyTargetAchievedModal
+          open={celebrationSummary !== null}
+          summary={celebrationSummary}
+          onClose={() => setCelebrationSummary(null)}
+          onViewDashboard={() => navigate('/student')}
+        />
       </div>
     );
   }
@@ -289,7 +335,6 @@ export function RecitationLogPage() {
     <div className="space-y-6">
       <PageHeader
         title={editingRecord ? `Edit ${editingRecord.id}` : 'Log Recitation'}
-        subtitle={`Khatm #${seq.currentKhatmNumber} · Strict sequential order starting from your current cursor`}
         actions={
           <Link to={isAdminEditing ? '/admin/records' : '/student/records'}>
             <Button variant="outline" size="sm" leftIcon={<ClipboardList className="w-3.5 h-3.5" />}>
@@ -322,16 +367,16 @@ export function RecitationLogPage() {
       ) : (
         <form onSubmit={(e) => void handleSubmit(e)} className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-8 space-y-5">
-            {/* Step 1: Date & Time */}
+            {/* Step 1: Date & Prayer Time */}
             <Card padding="lg" className="space-y-4">
               <CardHeader className="mb-1">
                 <div>
-                  <CardTitle>1. Session Date & Time</CardTitle>
-                  <CardDescription>Record multiple sequential sessions per day as needed</CardDescription>
+                  <CardTitle>1. Session Date & Prayer Time</CardTitle>
+                  <CardDescription>Record multiple sequential sessions per day by prayer time</CardDescription>
                 </div>
               </CardHeader>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <Input
                   label="Recitation Date"
                   type="date"
@@ -339,71 +384,24 @@ export function RecitationLogPage() {
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                 />
-                <Input
-                  label="Start Time"
-                  type="time"
+                <Select
+                  label="Prayer Time"
                   required
-                  value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
-                />
-                <Input
-                  label="End Time"
-                  type="time"
-                  required
-                  value={endTime}
-                  onChange={(e) => setEndTime(e.target.value)}
+                  value={prayerTime}
+                  onChange={(e) => setPrayerTime(e.target.value as PrayerTime)}
+                  options={PRAYER_TIMES.map((p) => ({
+                    value: p.value,
+                    label: p.label,
+                  }))}
                 />
               </div>
             </Card>
 
-            {/* Step 2: Locked Starting Position */}
-            <Card padding="lg" className="space-y-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <CardTitle className="flex items-center gap-2">
-                    <Lock className="w-4 h-4 text-primary" />
-                    <span>2. Starting Position (Auto-Filled)</span>
-                  </CardTitle>
-                  <CardDescription>
-                    Locked to your next expected sequential Ayah so no Ayahs are skipped
-                  </CardDescription>
-                </div>
-                <Badge variant="sage">Khatm #{seq.currentKhatmNumber}</Badge>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-[12px] bg-surface-inset border border-border/80 px-3.5 py-2.5">
-                  <div className="text-[10.5px] text-ink-muted">Starting Surah</div>
-                  <div className="text-xs font-bold text-ink mt-0.5 truncate">
-                    {lockedStartSurah}. {startSurahMeta?.name ?? ''}
-                  </div>
-                </div>
-                <div className="rounded-[12px] bg-surface-inset border border-border/80 px-3.5 py-2.5">
-                  <div className="text-[10.5px] text-ink-muted">Starting Ayah</div>
-                  <div className="text-xs font-bold text-ink mt-0.5 tabular-nums">
-                    Ayah {lockedStartAyah}
-                  </div>
-                </div>
-                <div className="rounded-[12px] bg-surface-inset border border-border/80 px-3.5 py-2.5">
-                  <div className="text-[10.5px] text-ink-muted">Starting Page</div>
-                  <div className="text-xs font-bold text-ink mt-0.5 tabular-nums">
-                    Page {lockedStartPage}
-                  </div>
-                </div>
-                <div className="rounded-[12px] bg-surface-inset border border-border/80 px-3.5 py-2.5">
-                  <div className="text-[10.5px] text-ink-muted">Starting Juz</div>
-                  <div className="text-xs font-bold text-ink mt-0.5 tabular-nums">
-                    Juz {lockedStartJuz}
-                  </div>
-                </div>
-              </div>
-            </Card>
-
-            {/* Step 3: Select Ending Position */}
+            {/* Step 2: Select Ending Position */}
             <Card padding="lg" className="space-y-4">
               <CardHeader className="mb-1">
                 <div>
-                  <CardTitle>3. Where Did You Stop?</CardTitle>
+                  <CardTitle>2. Where Did You Stop?</CardTitle>
                   <CardDescription>
                     Choose your ending Surah and Ayah — ending page and Juz are derived automatically
                   </CardDescription>
@@ -475,9 +473,7 @@ export function RecitationLogPage() {
                 <CardTitle>Session Summary</CardTitle>
                 {completesKhatm ? (
                   <Badge variant="emerald">Finishes Khatm #{seq.currentKhatmNumber}!</Badge>
-                ) : resolvedRange?.valid ? (
-                  <Badge variant="sage">Sequential</Badge>
-                ) : (
+                ) : resolvedRange?.valid ? null : (
                   <Badge variant="danger">Check Input</Badge>
                 )}
               </div>
@@ -520,7 +516,7 @@ export function RecitationLogPage() {
                   </div>
 
                   {completesKhatm && (
-                    <div className="rounded-[11px] bg-primary-soft border border-[#f0cec0] p-3 text-[11px] text-primary font-medium">
+                    <div className="rounded-[11px] bg-primary-soft border border-[#c6ded3] p-3 text-[11px] text-primary font-medium">
                       Submitting this entry completes <strong>Khatm #{seq.currentKhatmNumber}</strong>{' '}
                       and automatically starts Khatm #{seq.currentKhatmNumber + 1} at Surah 1:1.
                     </div>

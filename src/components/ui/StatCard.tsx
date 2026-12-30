@@ -1,16 +1,14 @@
 import type { ReactNode } from 'react';
 import { ProgressBar } from './ProgressBar';
 
-export type StatTone = 'emerald' | 'sage' | 'blue' | 'amber' | 'violet';
+export type StatTone = 'emerald' | 'sage' | 'gold' | 'blue' | 'amber' | 'violet';
 
 export interface StatCardProps {
   label: string;
   value: string | number;
   icon: ReactNode;
   tone?: StatTone;
-  /** Soft sage-tinted featured card layout (matches the "6% Complete" hero stat card) */
   featured?: boolean;
-  /** Optional 0-100 progress bar displayed along the bottom of featured cards */
   progress?: number;
   subtitle?: string;
   className?: string;
@@ -18,7 +16,8 @@ export interface StatCardProps {
 
 const iconCircleStyles: Record<StatTone, string> = {
   emerald: 'bg-primary-soft text-primary',
-  sage: 'bg-[#dfece3] text-primary',
+  sage: 'bg-[#dfece6] text-primary',
+  gold: 'bg-gold-soft text-[#9a7526]',
   blue: 'bg-accent-blue-soft text-accent-blue',
   amber: 'bg-accent-amber-soft text-accent-amber',
   violet: 'bg-accent-violet-soft text-accent-violet',
@@ -38,23 +37,23 @@ export function StatCard({
     return (
       <div
         className={[
-          'rounded-[18px] bg-surface-tinted border border-[#f2dcd3] card-shadow p-4.5',
-          'flex flex-col justify-between min-h-[112px]',
+          'group rounded-[16px] sm:rounded-[18px] bg-surface-tinted border border-[#cfe0d8] border-t-2 border-t-gold card-shadow card-shadow-hover p-4 sm:p-4.5',
+          'flex flex-col justify-between min-h-[108px]',
           className,
         ]
           .filter(Boolean)
           .join(' ')}
       >
         <div
-          className={`w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 ${iconCircleStyles[tone]}`}
+          className={`w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${iconCircleStyles[tone]}`}
         >
           {icon}
         </div>
-        <div className="mt-3">
-          <div className="text-[22px] font-bold leading-tight tracking-[-0.02em] text-ink tabular-nums">
+        <div className="mt-3 min-w-0">
+          <div className="text-[20px] sm:text-[22px] font-bold leading-tight tracking-[-0.02em] text-ink tabular-nums">
             {value}
           </div>
-          <div className="text-xs font-medium text-ink-secondary mt-0.5">{label}</div>
+          <div className="text-xs font-medium text-ink-secondary mt-0.5 truncate">{label}</div>
           {typeof progress === 'number' && (
             <div className="mt-2.5">
               <ProgressBar value={progress} tone="emerald" size="xs" />
@@ -68,24 +67,30 @@ export function StatCard({
   return (
     <div
       className={[
-        'rounded-[18px] bg-surface border border-border card-shadow p-4.5',
-        'flex items-center gap-3.5 min-h-[112px] card-shadow-hover',
+        'group rounded-[16px] sm:rounded-[18px] bg-surface border border-border card-shadow card-shadow-hover p-3.5 sm:p-4.5',
+        'flex items-center gap-3 sm:gap-3.5 min-h-[96px] sm:min-h-[108px]',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
       <div
-        className={`w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 ${iconCircleStyles[tone]}`}
+        className={`w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${iconCircleStyles[tone]}`}
       >
         {icon}
       </div>
       <div className="min-w-0">
-        <div className="text-[22px] font-bold leading-tight tracking-[-0.02em] text-ink tabular-nums">
+        <div className="text-[19px] sm:text-[22px] font-bold leading-tight tracking-[-0.02em] text-ink tabular-nums">
           {value}
         </div>
-        <div className="text-xs font-medium text-ink-muted whitespace-nowrap mt-0.5">{label}</div>
-        {subtitle && <div className="text-[11px] text-ink-muted/80 mt-0.5">{subtitle}</div>}
+        <div className="text-[11.5px] sm:text-xs font-medium text-ink-muted leading-snug mt-0.5">
+          {label}
+        </div>
+        {subtitle && (
+          <div className="text-[10.5px] sm:text-[11px] text-ink-muted/85 mt-0.5 truncate">
+            {subtitle}
+          </div>
+        )}
       </div>
     </div>
   );

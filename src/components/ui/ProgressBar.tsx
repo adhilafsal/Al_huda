@@ -1,4 +1,4 @@
-export type ProgressTone = 'auto' | 'emerald' | 'sage' | 'blue' | 'amber' | 'violet';
+export type ProgressTone = 'auto' | 'emerald' | 'sage' | 'gold' | 'blue' | 'amber' | 'violet';
 
 export interface ProgressBarProps {
   value: number;
@@ -11,8 +11,8 @@ export interface ProgressBarProps {
 }
 
 const sizeClasses = {
-  xs: 'h-1',
-  sm: 'h-1.5',
+  xs: 'h-1.5',
+  sm: 'h-2',
   md: 'h-2.5',
 };
 
@@ -20,11 +20,12 @@ function resolveBarColor(tone: ProgressTone, pct: number): string {
   if (tone === 'auto') {
     if (pct >= 40) return 'bg-primary';
     if (pct >= 20) return 'bg-secondary';
-    return 'bg-accent-amber';
+    return 'bg-gold';
   }
   const map: Record<Exclude<ProgressTone, 'auto'>, string> = {
     emerald: 'bg-primary',
     sage: 'bg-secondary',
+    gold: 'bg-gold',
     blue: 'bg-accent-blue',
     amber: 'bg-accent-amber',
     violet: 'bg-accent-violet',
@@ -57,7 +58,7 @@ export function ProgressBar({
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
-        className={`w-full rounded-full bg-[#efe3dd] overflow-hidden ${sizeClasses[size]}`}
+        className={`w-full rounded-full bg-[#e6e0d4] overflow-hidden ${sizeClasses[size]}`}
       >
         <div
           className={`h-full rounded-full transition-all duration-500 ease-out ${resolveBarColor(tone, pct)}`}

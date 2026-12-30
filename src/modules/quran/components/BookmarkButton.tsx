@@ -25,7 +25,7 @@ export function BookmarkButton({
         isBookmarked
           ? nightMode
             ? 'bg-[#3c3022] text-[#e5a66e] border border-[#5e472d]'
-            : 'bg-accent-amber-soft text-accent-amber border border-[#eedbc9]'
+            : 'bg-accent-amber-soft text-accent-amber border border-[#e6d2a2]'
           : nightMode
             ? 'text-[#8ea095] hover:bg-[#2a3630] hover:text-[#edf2ee]'
             : 'text-ink-muted hover:bg-surface-hover hover:text-ink',

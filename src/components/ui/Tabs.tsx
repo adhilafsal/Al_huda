@@ -16,16 +16,13 @@ export interface TabsProps {
   className?: string;
 }
 
-/**
- * QuranZen pill-bar navigation container with active emerald pill & optional counter chips.
- */
 export function Tabs({ items, activeId, onChange, className = '' }: TabsProps) {
   return (
     <div
       role="tablist"
       className={[
-        'bg-surface border border-border card-shadow rounded-[16px] p-1.5',
-        'flex items-center gap-1 overflow-x-auto',
+        'bg-surface border border-border card-shadow rounded-[15px] p-1.5',
+        'flex items-center gap-1 overflow-x-auto max-w-full',
         className,
       ]
         .filter(Boolean)
@@ -34,9 +31,9 @@ export function Tabs({ items, activeId, onChange, className = '' }: TabsProps) {
       {items.map((item) => {
         const isActive = item.id === activeId;
         const sharedClass = [
-          'inline-flex items-center gap-2 px-4 py-2 rounded-[11px] text-xs sm:text-[13px] font-medium whitespace-nowrap transition-all duration-150 cursor-pointer shrink-0',
+          'inline-flex items-center justify-center gap-2 min-h-[36px] px-3.5 sm:px-4 py-1.5 rounded-[10px] text-xs sm:text-[13px] font-medium whitespace-nowrap transition-all duration-150 cursor-pointer shrink-0',
           isActive
-            ? 'bg-primary text-white shadow-[0_1px_4px_rgba(209,99,55,0.28)]'
+            ? 'bg-primary text-white shadow-[0_2px_8px_-2px_rgba(14,74,56,0.34)]'
             : 'text-ink-secondary hover:bg-surface-hover hover:text-ink',
         ].join(' ');
 

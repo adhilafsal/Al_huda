@@ -1,6 +1,14 @@
 import type { ReactNode } from 'react';
 
-export type BadgeVariant = 'neutral' | 'emerald' | 'sage' | 'blue' | 'amber' | 'violet' | 'danger';
+export type BadgeVariant =
+  | 'neutral'
+  | 'emerald'
+  | 'sage'
+  | 'gold'
+  | 'blue'
+  | 'amber'
+  | 'violet'
+  | 'danger';
 
 export interface BadgeProps {
   variant?: BadgeVariant;
@@ -10,11 +18,12 @@ export interface BadgeProps {
 
 const variantClasses: Record<BadgeVariant, string> = {
   neutral: 'bg-surface-inset text-ink-secondary border border-border',
-  emerald: 'bg-primary-soft text-primary border border-[#f0cec0]',
-  sage: 'bg-secondary-soft text-[#a64a26] border border-[#efd6cb]',
-  blue: 'bg-accent-blue-soft text-accent-blue border border-[#d3e2ec]',
-  amber: 'bg-accent-amber-soft text-[#a66733] border border-[#eedbc9]',
-  violet: 'bg-accent-violet-soft text-accent-violet border border-[#dfd8ec]',
+  emerald: 'bg-primary-soft text-primary border border-[#c6ded3]',
+  sage: 'bg-secondary-soft text-secondary border border-[#cee0d8]',
+  gold: 'bg-gold-soft text-[#8a661b] border border-gold-border',
+  blue: 'bg-accent-blue-soft text-accent-blue border border-[#cfe0eb]',
+  amber: 'bg-accent-amber-soft text-[#966120] border border-[#ebd7b7]',
+  violet: 'bg-accent-violet-soft text-accent-violet border border-[#dad3eb]',
   danger: 'bg-accent-danger-soft text-accent-danger border border-[#ecc9c5]',
 };
 
@@ -22,7 +31,7 @@ export function Badge({ variant = 'neutral', children, className = '' }: BadgePr
   return (
     <span
       className={[
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold leading-5 whitespace-nowrap',
+        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold leading-5 whitespace-nowrap transition-colors duration-150',
         variantClasses[variant],
         className,
       ]
@@ -40,21 +49,18 @@ export interface SurahNumberBadgeProps {
   className?: string;
 }
 
-/**
- * Rounded square surah index pill matching the QuranZen "Recent Progress" list rows.
- */
 export function SurahNumberBadge({ number, status, className = '' }: SurahNumberBadgeProps) {
   const style =
     status === 'completed'
-      ? 'bg-primary text-white shadow-[0_1px_2px_rgba(209,99,55,0.28)]'
+      ? 'bg-primary text-white shadow-[0_1px_3px_rgba(14,74,56,0.3)]'
       : status === 'in_progress'
-        ? 'bg-[#f7e2d9] text-[#9e421e]'
-        : 'bg-[#e6ebe6] text-ink-secondary';
+        ? 'bg-gold-soft text-[#8a661b] border border-gold-border'
+        : 'bg-canvas-subtle text-ink-secondary';
 
   return (
     <span
       className={[
-        'inline-flex items-center justify-center w-8 h-8 rounded-[9px] text-xs font-bold tabular-nums shrink-0',
+        'inline-flex items-center justify-center w-8 h-8 rounded-[9px] text-xs font-bold tabular-nums shrink-0 transition-transform duration-150',
         style,
         className,
       ]

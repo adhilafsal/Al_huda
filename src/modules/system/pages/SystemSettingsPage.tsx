@@ -131,7 +131,7 @@ export function SystemSettingsPage() {
           className={[
             'flex items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-sm font-medium',
             feedback.type === 'success'
-              ? 'border-[#f0cec0] bg-primary-soft text-primary'
+              ? 'border-[#c6ded3] bg-primary-soft text-primary'
               : 'border-[#ecc9c5] bg-accent-danger-soft text-accent-danger',
           ].join(' ')}
         >
@@ -142,7 +142,7 @@ export function SystemSettingsPage() {
         </div>
       )}
 
-      <Card padding="sm" className="bg-surface-tinted border-[#f2dcd3]">
+      <Card padding="sm" className="bg-surface-tinted border-[#cfe0d8]">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
@@ -300,7 +300,24 @@ export function SystemSettingsPage() {
                   </CardDescription>
                 </div>
               </CardHeader>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Input
+                  label="Daily Target (Juz / day)"
+                  type="number"
+                  min={1}
+                  max={30}
+                  hint={`1 Khatm ≈ ${Math.ceil(30 / Math.max(1, settings.competitionDefaults.dailyJuzTarget || 3))} days at target rate`}
+                  value={settings.competitionDefaults.dailyJuzTarget}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      competitionDefaults: {
+                        ...settings.competitionDefaults,
+                        dailyJuzTarget: Number(e.target.value),
+                      },
+                    })
+                  }
+                />
                 <Input
                   label="Default Duration (days)"
                   type="number"

@@ -11,6 +11,7 @@ import type { UserRole } from '../types';
 import {
   recitationRecordService,
   type AdminFlagInput,
+  type PrayerTime,
   type RecitationAuditLog,
   type RecitationRecord,
   type ResolvedRecitationRange,
@@ -31,6 +32,7 @@ interface RecitationContextValue {
     actorName: string;
     actorRole: UserRole;
     date: string;
+    prayerTime?: PrayerTime;
     startTime: string;
     endTime: string;
     range: ResolvedRecitationRange;

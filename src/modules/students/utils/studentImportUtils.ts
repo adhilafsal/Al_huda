@@ -480,7 +480,7 @@ export function buildTemplateWorkbook(): XLSX.WorkBook {
   XLSX.utils.book_append_sheet(wb, dataSheet, 'Students');
 
   const instructionsSheet = XLSX.utils.aoa_to_sheet([
-    ['Ramadan Quran Tracker — Bulk Student Import Instructions'],
+    ['Tharteel — Quran Completion Campaign — Bulk Student Import Instructions'],
     [''],
     ['Column', 'Required', 'Notes'],
     ['Student Name', 'Yes', 'Full display name of the student'],

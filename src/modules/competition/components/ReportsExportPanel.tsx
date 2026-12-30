@@ -28,8 +28,13 @@ import {
   StatCard,
 } from '../../../components/ui';
 import type { UserAccount } from '../../../types';
+import {
+  buildCampaignPeriodReport,
+  computeAdminDailyCampaignSummary,
+} from '../../progress/utils';
 import type { QuranMetadataEngine } from '../../quran/utils';
 import type { RecitationRecord } from '../../recitation/types';
+import { getSystemSettingsSync } from '../../system/services/systemSettingsService';
 import { COMPETITION_STATUS_LABELS, type CompetitionConfig } from '../types/competition';
 import type {
   CompetitionRulesConfig,
@@ -39,7 +44,10 @@ import type {
 } from '../types/prize';
 import { computeCompetitionMetrics } from '../utils/competitionMetrics';
 import {
+  buildCampaignPeriodExportData,
   buildCompetitionSummaryExportData,
+  buildDailyCampaignExportData,
+  buildDailyGroupExportData,
   buildGroupReportExportData,
   buildKhatmHistoryExportData,
   buildLeaderboardExportData,
@@ -201,6 +209,70 @@ export function ReportsExportPanel({
       desc: 'Verified recitation logs (excludes passwords & credentials).',
       build: () => buildRecitationRecordsExportData(filteredRecords),
     },
+    {
+      id: 'daily_target',
+      title: 'Daily Target Performance Report',
+      desc: 'Per-student progress against the configured daily Juz target (default 3 Juz/day).',
+      build: () => {
+        const settings = getSystemSettingsSync();
+        const summary = computeAdminDailyCampaignSummary(filteredStudents, allRecords, {
+          dailyTarget: settings.competitionDefaults.dailyJuzTarget,
+          timeZone: settings.institution.timeZone,
+          engine: engine ?? undefined,
+        });
+        return buildDailyCampaignExportData(summary);
+      },
+    },
+    {
+      id: 'daily_group_target',
+      title: 'Daily Group Target Report',
+      desc: 'Group-wise achievement counts, Juz read, and completion percentages for today.',
+      build: () => {
+        const settings = getSystemSettingsSync();
+        const summary = computeAdminDailyCampaignSummary(filteredStudents, allRecords, {
+          dailyTarget: settings.competitionDefaults.dailyJuzTarget,
+          timeZone: settings.institution.timeZone,
+          engine: engine ?? undefined,
+        });
+        return buildDailyGroupExportData(summary);
+      },
+    },
+    {
+      id: 'weekly_campaign',
+      title: 'Weekly Campaign Report',
+      desc: 'Week-by-week student-days, target achievement rates, and total Juz read.',
+      build: () => {
+        const settings = getSystemSettingsSync();
+        const rows = buildCampaignPeriodReport(filteredStudents, allRecords, 'weekly', {
+          dailyTarget: settings.competitionDefaults.dailyJuzTarget,
+          timeZone: settings.institution.timeZone,
+          engine: engine ?? undefined,
+        });
+        return buildCampaignPeriodExportData(
+          'weekly',
+          rows,
+          settings.competitionDefaults.dailyJuzTarget,
+        );
+      },
+    },
+    {
+      id: 'monthly_campaign',
+      title: 'Monthly Campaign Report',
+      desc: 'Month-by-month campaign totals, Juz completed, and target achievement stats.',
+      build: () => {
+        const settings = getSystemSettingsSync();
+        const rows = buildCampaignPeriodReport(filteredStudents, allRecords, 'monthly', {
+          dailyTarget: settings.competitionDefaults.dailyJuzTarget,
+          timeZone: settings.institution.timeZone,
+          engine: engine ?? undefined,
+        });
+        return buildCampaignPeriodExportData(
+          'monthly',
+          rows,
+          settings.competitionDefaults.dailyJuzTarget,
+        );
+      },
+    },
   ];
 
   return (
@@ -248,11 +320,11 @@ export function ReportsExportPanel({
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={dailyChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#efe3dd" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e3ddd0" />
                   <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6c7a70' }} />
                   <YAxis tick={{ fontSize: 11, fill: '#6c7a70' }} />
                   <Tooltip />
-                  <Bar dataKey="ayahs" name="Ayahs" fill="#d16337" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="ayahs" name="Ayahs" fill="#0e4a38" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -274,11 +346,11 @@ export function ReportsExportPanel({
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={groupChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#efe3dd" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e3ddd0" />
                   <XAxis dataKey="group" tick={{ fontSize: 11, fill: '#6c7a70' }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#6c7a70' }} />
                   <Tooltip />
-                  <Bar dataKey="khatms" name="Completed Khatms" fill="#e08a65" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="khatms" name="Completed Khatms" fill="#c59a3f" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}

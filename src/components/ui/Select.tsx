@@ -47,13 +47,13 @@ export function Select({
           required={required}
           aria-invalid={Boolean(error)}
           className={[
-            'w-full h-10 appearance-none rounded-[10px] border bg-surface pl-3.5 pr-9 text-sm text-ink',
-            'transition-colors duration-150 cursor-pointer',
-            'focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/12',
+            'w-full min-h-[42px] h-10.5 appearance-none rounded-[10px] border bg-surface pl-3.5 pr-9 text-sm text-ink',
+            'transition-all duration-150 cursor-pointer',
+            'focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/14',
             'disabled:bg-surface-inset disabled:text-ink-muted disabled:cursor-not-allowed',
             error
               ? 'border-accent-danger focus:border-accent-danger focus:ring-accent-danger/15'
-              : 'border-border-strong hover:border-[#bfc9bd]',
+              : 'border-border-strong hover:border-primary/45',
             className,
           ]
             .filter(Boolean)

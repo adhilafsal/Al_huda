@@ -10,15 +10,17 @@ export interface PageHeaderProps {
 export function PageHeader({ title, subtitle, actions, className = '' }: PageHeaderProps) {
   return (
     <div
-      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 ${className}`}
+      className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-5 sm:mb-6 ${className}`}
     >
-      <div>
-        <h1 className="text-[26px] sm:text-[28px] font-bold tracking-[-0.025em] text-ink leading-tight">
+      <div className="min-w-0">
+        <h1 className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold tracking-[-0.025em] text-ink leading-tight">
           {title}
         </h1>
-        {subtitle && <p className="text-sm text-ink-muted mt-1">{subtitle}</p>}
+        {subtitle && <p className="text-xs sm:text-sm text-ink-muted mt-1 leading-relaxed">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
+      {actions && (
+        <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>
+      )}
     </div>
   );
 }

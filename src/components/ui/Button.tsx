@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'gold';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -17,18 +17,21 @@ const variantStyles: Record<ButtonVariant, string> = {
   primary:
     'bg-primary text-white hover:bg-primary-hover active:bg-primary-active border border-transparent primary-shadow',
   secondary:
-    'bg-secondary-soft text-primary hover:bg-primary-soft active:bg-[#d9eadd] border border-[#dce8e0]',
+    'bg-secondary-soft text-primary hover:bg-primary-soft active:bg-[#d5e7df] border border-[#cde0d7]',
+  gold:
+    'bg-gold text-white hover:bg-gold-hover active:bg-[#9c7728] border border-transparent shadow-[0_2px_10px_-2px_rgba(197,154,63,0.45)]',
   outline:
-    'bg-surface text-ink hover:bg-surface-hover active:bg-canvas-subtle border border-border-strong shadow-[0_1px_2px_rgba(38,31,28,0.03)]',
-  ghost: 'bg-transparent text-ink-secondary hover:bg-surface-hover hover:text-ink border border-transparent',
+    'bg-surface text-ink hover:bg-surface-hover hover:border-[#bfb5a2] active:bg-canvas-subtle border border-border-strong shadow-[0_1px_2px_rgba(14,42,33,0.04)]',
+  ghost:
+    'bg-transparent text-ink-secondary hover:bg-surface-hover hover:text-ink active:bg-canvas-subtle border border-transparent',
   danger:
-    'bg-accent-danger-soft text-accent-danger hover:bg-[#f5dbd8] border border-[#ecc9c5]',
+    'bg-accent-danger-soft text-accent-danger hover:bg-[#f5dbd8] active:bg-[#efcac6] border border-[#ecc9c5]',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs font-medium gap-1.5 rounded-[9px]',
-  md: 'h-9.5 px-4 text-sm font-medium gap-2 rounded-[10px]',
-  lg: 'h-11 px-5 text-sm font-semibold gap-2.5 rounded-[12px]',
+  sm: 'min-h-[34px] h-8.5 px-3 text-xs font-medium gap-1.5 rounded-[9px]',
+  md: 'min-h-[40px] h-10 px-4 text-sm font-medium gap-2 rounded-[10px]',
+  lg: 'min-h-[44px] h-11 px-5 text-sm font-semibold gap-2.5 rounded-[12px]',
 };
 
 export function Button({
@@ -49,8 +52,10 @@ export function Button({
       type={type}
       disabled={disabled || isLoading}
       className={[
-        'inline-flex items-center justify-center whitespace-nowrap transition-all duration-150 cursor-pointer',
-        'disabled:opacity-55 disabled:cursor-not-allowed disabled:shadow-none',
+        'inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none',
+        'transition-all duration-150 ease-out active:scale-[0.985]',
+        'hover:-translate-y-[0.5px] active:translate-y-0',
+        'disabled:opacity-55 disabled:cursor-not-allowed disabled:shadow-none disabled:hover:translate-y-0 disabled:active:scale-100',
         variantStyles[variant],
         sizeStyles[size],
         fullWidth ? 'w-full' : '',

@@ -14,6 +14,8 @@ export interface InstitutionSettings {
 export interface CompetitionDefaultsSettings {
   defaultDurationDays: number;
   defaultKhatmTarget: number;
+  /** Official daily reading target per student in canonical Juz (default 3, range 1..30). */
+  dailyJuzTarget: number;
   defaultParticipationMode: ParticipationMode;
   notifyOnKhatmCompletion: boolean;
 }
@@ -60,7 +62,7 @@ export interface SystemSettingsAuditLog {
 export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   institution: {
     institutionName: 'Darul Hasanath',
-    applicationName: 'Ramadan Quran Tracker',
+    applicationName: 'Tharteel — Quran Completion Campaign',
     description: 'Institution-managed Ramadan Quran recitation and sequential Khatm tracker.',
     logoLabel: 'DH',
     contactInfo: '',
@@ -70,6 +72,7 @@ export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   competitionDefaults: {
     defaultDurationDays: 30,
     defaultKhatmTarget: 1,
+    dailyJuzTarget: 3,
     defaultParticipationMode: 'all_active',
     notifyOnKhatmCompletion: true,
   },

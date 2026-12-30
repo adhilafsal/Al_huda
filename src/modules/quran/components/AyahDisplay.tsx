@@ -87,7 +87,7 @@ export function AyahDisplay({
               'inline-flex items-center justify-center h-6.5 px-2.5 rounded-full text-[11px] font-semibold tabular-nums',
               isNight
                 ? 'bg-[#25332c] text-[#95c9ab] border border-[#32463c]'
-                : 'bg-primary-soft text-primary border border-[#f0cec0]',
+                : 'bg-primary-soft text-primary border border-[#c6ded3]',
             ].join(' ')}
           >
             {surahNumber}:{ayahNumber}

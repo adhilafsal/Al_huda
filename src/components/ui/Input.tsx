@@ -45,13 +45,13 @@ export function Input({
           required={required}
           aria-invalid={Boolean(error)}
           className={[
-            'w-full h-10 rounded-[10px] border bg-surface text-sm text-ink placeholder:text-ink-muted/80',
-            'transition-colors duration-150',
-            'focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/12',
+            'w-full min-h-[42px] h-10.5 rounded-[10px] border bg-surface text-sm text-ink placeholder:text-ink-muted/80',
+            'transition-all duration-150',
+            'focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/14',
             'disabled:bg-surface-inset disabled:text-ink-muted disabled:cursor-not-allowed',
             error
               ? 'border-accent-danger focus:border-accent-danger focus:ring-accent-danger/15'
-              : 'border-border-strong hover:border-[#bfc9bd]',
+              : 'border-border-strong hover:border-primary/45',
             leftIcon ? 'pl-9' : 'pl-3.5',
             rightIcon ? 'pr-9' : 'pr-3.5',
             className,

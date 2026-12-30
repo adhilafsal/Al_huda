@@ -204,9 +204,11 @@ export function LeaderboardPanel({
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {podiumWinners.map((w) => (
-              <div
+              <button
                 key={w.studentId}
-                className="rounded-[14px] bg-surface border border-border p-4 space-y-2 card-shadow"
+                type="button"
+                onClick={() => setInspectStudentId(w.studentId)}
+                className="w-full text-left rounded-[14px] bg-surface border border-border p-4 space-y-2 card-shadow hover:border-primary/60 hover:bg-surface-hover transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/30"
               >
                 <div className="flex items-center justify-between">
                   <Badge variant={w.displayRank === 1 ? 'emerald' : w.displayRank === 2 ? 'sage' : 'blue'}>
@@ -227,7 +229,7 @@ export function LeaderboardPanel({
                     {w.assignedPrize.name} ({PRIZE_TYPE_LABELS[w.assignedPrize.prizeType]})
                   </div>
                 )}
-              </div>
+              </button>
             ))}
           </div>
         )}
@@ -366,7 +368,19 @@ export function LeaderboardPanel({
                     const stu = studentById.get(w.studentId);
                     const totalAyahs = w.completedKhatms * 6236 + w.partialAyahs;
                     return (
-                      <tr key={w.studentId} className="hover:bg-surface-inset/50">
+                      <tr
+                        key={w.studentId}
+                        onClick={() => setInspectStudentId(w.studentId)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setInspectStudentId(w.studentId);
+                          }
+                        }}
+                        tabIndex={0}
+                        role="button"
+                        className="hover:bg-surface-inset/70 transition-colors cursor-pointer focus:outline-none focus:bg-surface-inset"
+                      >
                         <td className="py-2.5 pr-3 font-bold tabular-nums whitespace-nowrap">
                           #{w.displayRank}
                           {w.isTied && (
@@ -413,7 +427,10 @@ export function LeaderboardPanel({
                             variant="ghost"
                             size="sm"
                             leftIcon={<Eye className="h-3.5 w-3.5" />}
-                            onClick={() => setInspectStudentId(w.studentId)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setInspectStudentId(w.studentId);
+                            }}
                           >
                             View
                           </Button>
@@ -492,11 +509,15 @@ export function LeaderboardPanel({
       {/* Student Performance Inspector Modal */}
       {inspectedStudent && inspectedProgress && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-[2px] p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e2a21]/45 backdrop-blur-[2px] p-3 sm:p-4 animate-backdrop-enter"
           role="dialog"
           aria-modal="true"
+          onClick={() => setInspectStudentId(null)}
         >
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[20px] bg-surface border border-border shadow-xl p-6 space-y-5">
+          <div
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[20px] bg-surface border border-border dropdown-shadow p-4 sm:p-6 space-y-5 animate-modal-enter"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wider text-primary">

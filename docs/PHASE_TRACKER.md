@@ -16,6 +16,7 @@
 | **Phase 6.7** | Super Admin Management (`/admin/system`) | ✅ Complete | `super_admin`-only dashboard, admin CRUD/status/password reset, last active Super Admin safeguard, role matrix, global read-only audit viewer with 8 filters |
 | **Phase 6.8** | System Settings & Global Audit (`/admin/system/settings`) | ✅ Complete | Institution, competition defaults, account security (live session duration wired to `mockAuthService`), app prefs, confirmation dialogs, activity monitor, CSV/XLSX/PDF audit exports |
 | **Phase 6.9** | Complete System Verification & Performance | ✅ Complete | Route-based code splitting (`React.lazy`), Rollup `manualChunks`, full 12-suite verification, security/RBAC audit, final docs |
+| **Phase 6.10** | Tharteel Daily 3-Juz Reading Target System | ✅ Complete | Canonical 30-Juz boundary engine (`dailyTargetEngine.ts`), Super Admin configurable target (default `3`), Student `Today's Quran Reading` + history, Admin `Daily Campaign Performance` + charts/filters, Daily/Weekly/Monthly exports, `dailyTarget` test suite (12 tests) |
 | **Phase 7** | Supabase Integration & Production Hardening | ⏸ Not Started | Awaiting explicit user approval |
 
 ## Phase 6.8 & 6.9 Checklist

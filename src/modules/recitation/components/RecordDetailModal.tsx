@@ -19,7 +19,7 @@ import type {
   RecitationFlag,
   RecitationRecord,
 } from '../types';
-import { REFERENCE_METHOD_LABELS } from '../types';
+import { formatRecitationTime, REFERENCE_METHOD_LABELS } from '../types';
 import { FlagBadge } from './StatusBadge';
 
 export interface RecordDetailModalProps {
@@ -97,14 +97,18 @@ export function RecordDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 backdrop-blur-[2px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0e2a21]/45 backdrop-blur-[2px] p-3 sm:p-4 animate-backdrop-enter"
       role="dialog"
       aria-modal="true"
       aria-label={`Record ${record.id} details`}
+      onClick={onClose}
     >
-      <div className="bg-surface border border-border rounded-[20px] card-shadow w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div
+        className="bg-surface border border-border rounded-[20px] dropdown-shadow w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-modal-enter"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 px-6 py-4.5 border-b border-border/80">
+        <div className="flex items-start justify-between gap-3 px-4 sm:px-6 py-4 border-b border-border/80">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-bold text-ink tracking-[-0.015em]">{record.id}</h2>
@@ -144,7 +148,7 @@ export function RecordDetailModal({
             <div className="rounded-[12px] bg-surface-inset border border-border/70 p-3.5">
               <div className="text-[11px] font-medium text-ink-muted">Session Details</div>
               <div className="text-sm font-semibold text-ink mt-1 tabular-nums">
-                {record.date} · {record.startTime}–{record.endTime}
+                {record.date} · {formatRecitationTime(record)}
               </div>
               <div className="text-xs text-ink-secondary mt-0.5">
                 Method: {REFERENCE_METHOD_LABELS[record.referenceMethod]}
@@ -168,7 +172,7 @@ export function RecordDetailModal({
               </div>
             </div>
 
-            <div className="rounded-[12px] bg-surface-tinted border border-[#f2dcd3] p-3.5">
+            <div className="rounded-[12px] bg-surface-tinted border border-[#cfe0d8] p-3.5">
               <div className="text-[11px] font-medium text-ink-secondary">Reading Volume</div>
               <div className="text-xl font-bold text-primary mt-0.5 tabular-nums">
                 {record.totalAyahs} {record.totalAyahs === 1 ? 'ayah' : 'ayahs'}
@@ -183,7 +187,7 @@ export function RecordDetailModal({
 
           {/* Overlap Notice */}
           {overlap?.hasOverlap && (
-            <div className="flex items-start gap-2.5 rounded-[12px] bg-accent-amber-soft border border-[#eedbc9] px-3.5 py-2.5 text-xs text-[#8f5b29]">
+            <div className="flex items-start gap-2.5 rounded-[12px] bg-accent-amber-soft border border-[#e6d2a2] px-3.5 py-2.5 text-xs text-[#8f5b29]">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold">

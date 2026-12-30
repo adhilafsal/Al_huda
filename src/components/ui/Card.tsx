@@ -11,15 +11,15 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const variantClasses: Record<CardVariant, string> = {
   default: 'bg-surface border border-border card-shadow',
-  tinted: 'bg-surface-tinted border border-[#f2dcd3] card-shadow',
+  tinted: 'bg-surface-tinted border border-[#cfe0d8] card-shadow',
   inset: 'bg-surface-inset border border-border/80',
 };
 
 const paddingClasses: Record<CardPadding, string> = {
   none: '',
-  sm: 'p-4',
-  md: 'p-5',
-  lg: 'p-6',
+  sm: 'p-3.5 sm:p-4',
+  md: 'p-4 sm:p-5',
+  lg: 'p-4.5 sm:p-6',
 };
 
 export function Card({
@@ -33,7 +33,7 @@ export function Card({
   return (
     <div
       className={[
-        'rounded-[18px]',
+        'rounded-[16px] sm:rounded-[18px]',
         variantClasses[variant],
         paddingClasses[padding],
         interactive ? 'card-shadow-hover cursor-pointer' : '',
@@ -54,7 +54,10 @@ export function CardHeader({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`flex items-start justify-between gap-4 mb-4 ${className}`} {...props}>
+    <div
+      className={`flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4 mb-4 ${className}`}
+      {...props}
+    >
       {children}
     </div>
   );
@@ -78,7 +81,7 @@ export function CardDescription({
   ...props
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={`text-xs text-ink-muted mt-0.5 ${className}`} {...props}>
+    <p className={`text-xs text-ink-muted mt-0.5 leading-relaxed ${className}`} {...props}>
       {children}
     </p>
   );

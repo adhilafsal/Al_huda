@@ -319,7 +319,7 @@ export function AdminSystemPage() {
           className={[
             'flex items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-sm font-medium',
             feedback.type === 'success'
-              ? 'border-[#f0cec0] bg-primary-soft text-primary'
+              ? 'border-[#c6ded3] bg-primary-soft text-primary'
               : 'border-[#ecc9c5] bg-accent-danger-soft text-accent-danger',
           ].join(' ')}
         >
@@ -439,7 +439,7 @@ export function AdminSystemPage() {
                   competition management, and student oversight.
                 </p>
               </div>
-              <div className="rounded-[12px] bg-primary-soft/60 border border-[#f0cec0] p-3">
+              <div className="rounded-[12px] bg-primary-soft/60 border border-[#c6ded3] p-3">
                 <div className="font-bold text-ink">Admin (admin)</div>
                 <p className="text-ink-secondary mt-0.5">
                   Student management, bulk import, groups, recitation records, competitions,

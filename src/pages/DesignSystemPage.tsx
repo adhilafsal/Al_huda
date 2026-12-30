@@ -33,12 +33,12 @@ import {
 } from '../components/ui';
 
 const colorSwatches = [
-  { name: 'Canvas Ivory', token: '--color-canvas', hex: '#FDF5F2' },
+  { name: 'Canvas Ivory', token: '--color-canvas', hex: '#F7F5EF' },
   { name: 'Surface White', token: '--color-surface', hex: '#FFFFFF', bordered: true },
   { name: 'Surface Tinted', token: '--color-surface-tinted', hex: '#F9EBE5' },
   { name: 'Surface Inset', token: '--color-surface-inset', hex: '#F4F6F3' },
-  { name: 'Primary Emerald', token: '--color-primary', hex: '#D16337', lightText: true },
-  { name: 'Secondary Sage', token: '--color-secondary', hex: '#E08A65', lightText: true },
+  { name: 'Primary Emerald', token: '--color-primary', hex: '#0E4A38', lightText: true },
+  { name: 'Secondary Sage', token: '--color-secondary', hex: '#C59A3F', lightText: true },
   { name: 'Accent Blue', token: '--color-accent-blue', hex: '#527E9D', lightText: true },
   { name: 'Accent Amber', token: '--color-accent-amber', hex: '#C9854C', lightText: true },
   { name: 'Accent Violet', token: '--color-accent-violet', hex: '#7B6EA6', lightText: true },

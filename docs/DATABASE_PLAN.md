@@ -30,7 +30,13 @@ Supabase is **not connected** in Phase 3. This document aligns the Phase 2 Auth 
 - `system_settings`: `id int pk`, `institution jsonb`, `competition_defaults jsonb`, `account_security jsonb`, `application jsonb`, `updated_at timestamptz`
 - `global_audit_logs`: `id uuid pk`, `source text`, `action text`, `target text`, `actor_id uuid`, `actor_role text`, `previous_summary text`, `new_summary text`, `reason text`, `timestamp timestamptz` *(append-only immutable)*
 
+### 6. Daily Progress Tracking (Tharteel 3-Juz Target)
+- `daily_reading_progress` *(optional materialized view / RPC-maintained cache — never an independent source of truth)*: `student_id uuid fk references profiles(id)`, `reading_date date`, `completed_juzs int default 0`, `juz_read numeric(6,2) default 0`, `partial_juz_progress numeric(4,2) default 0`, `total_ayahs_recited int default 0`, `first_position int`, `last_position int`, `daily_target int default 3`, `status enum('not_started','in_progress','target_achieved','target_exceeded')`, `session_count int default 0`, `submission_timestamps timestamptz[]`, `primary key (student_id, reading_date)`
+- Canonical Juz boundaries stored in a read-only reference table `quran_juz_boundaries (juz_number int pk, start_global_ayah int, end_global_ayah int, ayah_count int)` matching `public/data/quran/quran-meta.json` (`1..148`, ..., `5673..6236`).
+- All daily target calculations run server-side from `recitation_logs` (`flag != 'excluded'`) using `system_settings.institution->>'timeZone'` and `system_settings.competition_defaults->>'dailyJuzTarget'` (default `3`).
+
 ## Security Requirements (RLS)
 - Students can read/write only their own `reader_preferences`, `last_opened_positions`, `bookmarks`, and insert/edit/delete their own non-excluded `recitation_logs` (`flag` defaults to `'normal'` and cannot be changed by students).
+- Students have **read-only** access to their own `daily_reading_progress` and `student_quran_progress`; they can **never** update Juz totals or target achievement status directly.
 - Admins can view all `recitation_logs`, correct erroneous records, flag/exclude/restore records with audit history, manage student statuses, and manage competitions & private leaderboards.
 - Only `super_admin` can manage administrator accounts and system configuration.

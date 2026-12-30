@@ -89,7 +89,7 @@ export function AnalyticsPage() {
                 tick={{ fill: '#8b7c75', fontSize: 12 }}
               />
               <Tooltip
-                cursor={{ fill: '#fdf5f2' }}
+                cursor={{ fill: '#f1f5f3' }}
                 contentStyle={{
                   backgroundColor: '#ffffff',
                   borderColor: '#ece0d9',
@@ -100,10 +100,10 @@ export function AnalyticsPage() {
               />
               <ReferenceLine
                 y={stats?.dailyGoalAyahs ?? 120}
-                stroke="#e08a65"
+                stroke="#c59a3f"
                 strokeDasharray="4 4"
               />
-              <Bar dataKey="ayahs" name="Ayahs Read" fill="#d16337" radius={[8, 8, 0, 0]} maxBarSize={44} />
+              <Bar dataKey="ayahs" name="Ayahs Read" fill="#0e4a38" radius={[8, 8, 0, 0]} maxBarSize={44} />
             </BarChart>
           </ResponsiveContainer>
         </div>

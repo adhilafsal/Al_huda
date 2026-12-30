@@ -8,9 +8,6 @@ export interface ProgressRingProps {
   className?: string;
 }
 
-/**
- * Circular radial progress ring inspired directly by the QuranZen "Your Progress" hero card.
- */
 export function ProgressRing({
   value,
   max = 100,
@@ -24,13 +21,12 @@ export function ProgressRing({
   const pct = Math.max(0, Math.min(100, Math.round((value / safeMax) * 100)));
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  // Show a gentle visible cap when pct is small (>0) so progress feels encouraging
   const visualPct = pct > 0 ? Math.max(pct, 2) : 0;
   const offset = circumference - (visualPct / 100) * circumference;
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center ${className}`}
+      className={`relative inline-flex items-center justify-center max-w-full ${className}`}
       style={{ width: size, height: size }}
     >
       <svg
@@ -46,7 +42,7 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#e5ebe6"
+          stroke="#e5dfd2"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -63,7 +59,7 @@ export function ProgressRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
-        <span className="text-[36px] leading-none font-bold tracking-[-0.03em] text-ink tabular-nums">
+        <span className="text-[32px] sm:text-[36px] leading-none font-bold tracking-[-0.03em] text-ink tabular-nums">
           {pct}%
         </span>
         <span className="text-xs font-medium text-ink-muted mt-1.5">{label}</span>

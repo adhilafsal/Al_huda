@@ -3,8 +3,8 @@ import { RECITATION_FLAG_LABELS, type RecitationFlag } from '../types';
 
 export function FlagBadge({ flag }: { flag: RecitationFlag }) {
   const styles: Record<RecitationFlag, string> = {
-    normal: 'bg-primary-soft text-primary border-[#f0cec0]',
-    flagged: 'bg-accent-amber-soft text-[#9a622e] border-[#eedbc9]',
+    normal: 'bg-primary-soft text-primary border-[#c6ded3]',
+    flagged: 'bg-accent-amber-soft text-[#9a622e] border-[#e6d2a2]',
     excluded: 'bg-[#f4ece9] text-[#8d4f3d] border-[#e4d0c9]',
   };
 

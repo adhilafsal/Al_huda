@@ -1,8 +1,13 @@
 import * as XLSX from 'xlsx';
 import type { UserAccount } from '../../../types';
-import { computeStudentSequentialProgress } from '../../progress/utils';
+import {
+  computeStudentSequentialProgress,
+  DAILY_TARGET_STATUS_LABELS,
+  type AdminDailyCampaignSummary,
+  type CampaignPeriodRow,
+} from '../../progress/utils';
 import type { QuranMetadataEngine } from '../../quran/utils';
-import type { RecitationRecord } from '../../recitation/types';
+import { formatRecitationTime, type RecitationRecord } from '../../recitation/types';
 import {
   rowsToCsvString,
   sanitizeSpreadsheetCell,
@@ -12,6 +17,7 @@ import {
   type CompetitionConfig,
   type CompetitionGroupPerformanceRow,
 } from '../types/competition';
+import { renderInstitutionalPdf } from './pdfRenderer';
 import {
   PRIZE_TYPE_LABELS,
   type CalculatedWinnerRow,
@@ -57,118 +63,14 @@ export function buildSafeXlsxBuffer(payload: ExportTablePayload): Uint8Array {
   return new Uint8Array(out);
 }
 
-function escapePdfText(raw: string): string {
-  // Restrict to safe printable ASCII for Helvetica Type1 font
-  const ascii = raw.replace(/[^\x20-\x7E]/g, ' ');
-  return ascii.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
-}
-
-function truncateLine(text: string, maxLen: number): string {
-  if (text.length <= maxLen) return text;
-  return `${text.slice(0, maxLen - 3)}...`;
-}
-
 /**
  * Zero-dependency standards-compliant PDF 1.4 generator for institutional reports.
- * Supports multiple pages, Darul Hasanath header branding, and clean tabular text.
+ * Delegates to `renderInstitutionalPdf` (Tharteel emerald & gold theme, structured
+ * multi-column tables, zebra striping, semantic status pills, metadata header & footer).
  * Works identically in Node automated tests and browser downloads.
  */
 export function buildSimplePdfBytes(payload: ExportTablePayload): Uint8Array {
-  const pageWidth = 842; // A4 landscape pt
-  const pageHeight = 595;
-  const marginX = 40;
-  const topY = 550;
-  const lineHeight = 14;
-  const maxLinesPerPage = 32;
-  const maxChars = 118;
-
-  const contentLines: string[] = [];
-  contentLines.push(payload.headers.map((h) => String(h)).join(' | '));
-  contentLines.push('-'.repeat(Math.min(maxChars, 110)));
-  for (const row of payload.rows) {
-    contentLines.push(truncateLine(row.map((c) => sanitizeSpreadsheetCell(c)).join(' | '), maxChars));
-  }
-  if (payload.rows.length === 0) {
-    contentLines.push('No records match the selected filters.');
-  }
-
-  const chunks: string[][] = [];
-  for (let i = 0; i < contentLines.length; i += maxLinesPerPage) {
-    chunks.push(contentLines.slice(i, i + maxLinesPerPage));
-  }
-  if (chunks.length === 0) chunks.push(['No records available.']);
-
-  // Build PDF object graph:
-  // 1: Catalog, 2: Pages, 3: Font (Helvetica), 4: Font (Helvetica-Bold), then per page: Page + Content
-  const objects: string[] = [];
-  objects.push(''); // 1 placeholder
-  objects.push(''); // 2 placeholder
-  objects.push('3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj');
-  objects.push('4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj');
-
-  const pageObjNums: number[] = [];
-  const generatedAt = new Date().toISOString().slice(0, 19).replace('T', ' ');
-
-  chunks.forEach((lines, pageIndex) => {
-    const contentObjNum = 5 + pageIndex * 2 + 1;
-    const pageObjNum = 5 + pageIndex * 2;
-    pageObjNums.push(pageObjNum);
-
-    const streamOps: string[] = [];
-    // Header brand & title
-    streamOps.push('BT');
-    streamOps.push('/F2 13 Tf');
-    streamOps.push(`1 0 0 1 ${marginX} ${topY} Tm`);
-    streamOps.push(`(${escapePdfText(`Darul Hasanath - ${payload.title}`)}) Tj`);
-    streamOps.push('ET');
-
-    streamOps.push('BT');
-    streamOps.push('/F1 9 Tf');
-    streamOps.push(`1 0 0 1 ${marginX} ${topY - 16} Tm`);
-    const sub = payload.subtitle
-      ? `${payload.subtitle}  |  Generated: ${generatedAt} UTC  |  Page ${pageIndex + 1}/${chunks.length}`
-      : `Ramadan Quran Tracker  |  Generated: ${generatedAt} UTC  |  Page ${pageIndex + 1}/${chunks.length}`;
-    streamOps.push(`(${escapePdfText(truncateLine(sub, maxChars))}) Tj`);
-    streamOps.push('ET');
-
-    // Body rows
-    streamOps.push('BT');
-    streamOps.push('/F1 8.5 Tf');
-    let y = topY - 40;
-    for (const line of lines) {
-      streamOps.push(`1 0 0 1 ${marginX} ${y} Tm`);
-      streamOps.push(`(${escapePdfText(line)}) Tj`);
-      y -= lineHeight;
-    }
-    streamOps.push('ET');
-
-    const stream = streamOps.join('\n');
-    objects.push(
-      `${pageObjNum} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentObjNum} 0 R >>\nendobj`,
-    );
-    objects.push(
-      `${contentObjNum} 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj`,
-    );
-  });
-
-  objects[0] = '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj';
-  objects[1] = `2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.map((n) => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >>\nendobj`;
-
-  let pdf = '%PDF-1.4\n';
-  const offsets: number[] = [];
-  for (const obj of objects) {
-    offsets.push(pdf.length);
-    pdf += `${obj}\n`;
-  }
-  const xrefPos = pdf.length;
-  pdf += `xref\n0 ${objects.length + 1}\n`;
-  pdf += '0000000000 65535 f \n';
-  for (const off of offsets) {
-    pdf += `${String(off).padStart(10, '0')} 00000 n \n`;
-  }
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
-
-  return new TextEncoder().encode(pdf);
+  return renderInstitutionalPdf(payload);
 }
 
 function triggerBrowserDownload(blob: Blob, filename: string): void {
@@ -367,7 +269,7 @@ export function buildRecitationRecordsExportData(
     headers: [
       'Record ID',
       'Date',
-      'Time',
+      'Prayer Time',
       'Student Name',
       'Username',
       'Start (Surah:Ayah)',
@@ -379,7 +281,7 @@ export function buildRecitationRecordsExportData(
     rows: records.map((r) => [
       r.id,
       r.date,
-      `${r.startTime}-${r.endTime}`,
+      formatRecitationTime(r),
       r.studentName ?? r.studentId,
       r.username ?? '',
       `${r.startSurah}:${r.startAyah}`,
@@ -407,7 +309,7 @@ export function buildStudentReportExportData(
     fileNameBase: `student-report-${student.username}`,
     headers: [
       'Date',
-      'Time',
+      'Prayer Time',
       'Start (Surah:Ayah)',
       'End (Surah:Ayah)',
       'Pages',
@@ -417,7 +319,7 @@ export function buildStudentReportExportData(
     ],
     rows: stuRecords.map((r) => [
       r.date,
-      `${r.startTime}-${r.endTime}`,
+      formatRecitationTime(r),
       `${r.startSurah}:${r.startAyah}`,
       `${r.endSurah}:${r.endAyah}`,
       `${r.startPage}-${r.endPage}`,
@@ -485,5 +387,116 @@ export function buildWinnerListExportData(
       'Value / Note',
     ],
     rows,
+  };
+}
+
+export function buildDailyCampaignExportData(
+  summary: AdminDailyCampaignSummary,
+): ExportTablePayload {
+  return {
+    title: `Daily Target Report (${summary.date})`,
+    subtitle: `Target: ${summary.dailyTarget} Juz/day | Enrolled: ${summary.totalEnrolledStudents} | Achieved: ${summary.studentsAchievedTarget} (${summary.overallAchievementPercent}%) | Total Juz Read: ${summary.totalJuzReadToday}`,
+    fileNameBase: `tharteel-daily-target-${summary.date}`,
+    headers: [
+      'Student Name',
+      'Username',
+      'Group',
+      'Date',
+      'Juz Read',
+      'Daily Target',
+      'Remaining Juz',
+      'Full Juz Completed',
+      'Ayahs Recited',
+      'Achievement %',
+      'Status',
+      'Total Juz Completed',
+      'Target Streak (days)',
+    ],
+    rows: summary.studentRows.map((row) => [
+      row.studentName,
+      row.username,
+      row.groupName,
+      row.daily.date,
+      row.daily.juzReadToday,
+      row.daily.dailyTarget,
+      row.daily.remainingJuz,
+      row.daily.completedJuzs,
+      row.daily.totalAyahsRecited,
+      `${row.daily.achievementPercent}%`,
+      DAILY_TARGET_STATUS_LABELS[row.daily.status],
+      row.totalJuzCompleted,
+      row.targetStreakDays,
+    ]),
+  };
+}
+
+export function buildDailyGroupExportData(
+  summary: AdminDailyCampaignSummary,
+): ExportTablePayload {
+  return {
+    title: `Daily Group Target Report (${summary.date})`,
+    subtitle: `Target: ${summary.dailyTarget} Juz/day | Timezone: ${summary.timeZone}`,
+    fileNameBase: `tharteel-daily-groups-${summary.date}`,
+    headers: [
+      'Group',
+      'Enrolled Students',
+      'Achieved Target',
+      'Exceeded Target',
+      'Below Target',
+      'Not Started',
+      'Full Juz Completed',
+      'Total Juz Read',
+      'Total Ayahs',
+      'Achievement %',
+    ],
+    rows: summary.groupRows.map((g) => [
+      g.groupName,
+      g.studentCount,
+      g.achievedCount,
+      g.exceededCount,
+      g.belowTargetCount,
+      g.notStartedCount,
+      g.totalJuzCompleted,
+      g.totalJuzRead,
+      g.totalAyahs,
+      `${g.achievementPercent}%`,
+    ]),
+  };
+}
+
+export function buildCampaignPeriodExportData(
+  granularity: 'daily' | 'weekly' | 'monthly',
+  rows: CampaignPeriodRow[],
+  dailyTarget: number,
+): ExportTablePayload {
+  const titleLabel =
+    granularity === 'daily'
+      ? 'Daily Campaign Report'
+      : granularity === 'weekly'
+        ? 'Weekly Campaign Report'
+        : 'Monthly Campaign Report';
+
+  return {
+    title: titleLabel,
+    subtitle: `Tharteel Official Target: ${dailyTarget} Juz/day`,
+    fileNameBase: `tharteel-${granularity}-campaign-report`,
+    headers: [
+      'Period',
+      'Active Student-Days',
+      'Target Achieved Days',
+      'Full Juz Completed',
+      'Total Juz Read',
+      'Total Ayahs',
+      'Achievement %',
+    ],
+    rows: rows.map((r) => [
+      r.periodLabel,
+      r.activeStudentDays,
+      r.targetAchievedDays,
+      r.totalJuzCompleted,
+      r.totalJuzRead,
+      r.totalAyahs,
+      `${r.achievementPercent}%`,
+    ]),
   };
 }

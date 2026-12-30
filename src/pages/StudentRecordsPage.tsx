@@ -17,6 +17,7 @@ import {
   analyzeRangeOverlap,
   computeOfficialCoverage,
   FlagBadge,
+  formatRecitationTime,
   RecordDetailModal,
   type RecitationRecord,
 } from '../modules/recitation';
@@ -203,7 +204,7 @@ export function StudentRecordsPage() {
                       </span>
                       <FlagBadge flag={record.flag} />
                       <span className="text-xs text-ink-muted tabular-nums">
-                        {record.date} · {record.startTime}–{record.endTime}
+                        {record.date} · {formatRecitationTime(record)}
                       </span>
                     </div>
                     <div className="text-sm font-bold text-ink">{rangeText}</div>

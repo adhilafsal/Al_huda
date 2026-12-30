@@ -1,7 +1,15 @@
 import type { QuranMetadataEngine } from '../../quran/utils';
 import type { RecitationRecord } from '../../recitation/types';
 import type { AdminProgressSummary, StudentProgressSnapshot } from '../types/progress';
-import { calculateAdminProgressSummary, calculateStudentProgress } from '../utils';
+import {
+  calculateAdminProgressSummary,
+  calculateStudentProgress,
+  computeAdminDailyCampaignSummary,
+  computeStudentDailyTargetSummary,
+  type AdminDailyCampaignSummary,
+  type DailyTargetCalculationOptions,
+  type StudentDailyTargetSummary,
+} from '../utils';
 
 export const progressService = {
   getStudentProgress(
@@ -18,5 +26,21 @@ export const progressService = {
     options?: { dateFrom?: string; dateTo?: string; engine?: QuranMetadataEngine },
   ): AdminProgressSummary {
     return calculateAdminProgressSummary(records, registeredStudents, options);
+  },
+
+  getStudentDailyTarget(
+    studentId: string,
+    records: RecitationRecord[],
+    options?: DailyTargetCalculationOptions,
+  ): StudentDailyTargetSummary {
+    return computeStudentDailyTargetSummary(studentId, records, options);
+  },
+
+  getAdminDailyCampaign(
+    students: Array<{ id: string; fullName: string; username: string; groupName?: string }>,
+    records: RecitationRecord[],
+    options?: DailyTargetCalculationOptions & { targetDate?: string },
+  ): AdminDailyCampaignSummary {
+    return computeAdminDailyCampaignSummary(students, records, options);
   },
 };

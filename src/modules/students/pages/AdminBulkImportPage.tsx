@@ -266,7 +266,7 @@ export function AdminBulkImportPage() {
           </div>
 
           {fileName && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-surface-tinted border border-[#f2dcd3] px-3.5 py-2.5 text-xs">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-surface-tinted border border-[#cfe0d8] px-3.5 py-2.5 text-xs">
               <div className="flex items-center gap-2 min-w-0">
                 <FileSpreadsheet className="w-4 h-4 text-primary shrink-0" />
                 <span className="font-semibold text-ink truncate">{fileName}</span>
@@ -310,7 +310,7 @@ export function AdminBulkImportPage() {
               ['Initial Password', 'Required (min 6 chars, dev mock)'],
               ['Account Status', 'Optional (active / inactive / suspended)'],
             ].map(([col, rule]) => (
-              <div key={col} className="flex justify-between gap-2 border-b border-[#d6e4d9] pb-1 last:border-b-0">
+              <div key={col} className="flex justify-between gap-2 border-b border-[#cfe0d8] pb-1 last:border-b-0">
                 <span className="font-semibold text-ink">{col}</span>
                 <span className="text-ink-muted text-right">{rule}</span>
               </div>

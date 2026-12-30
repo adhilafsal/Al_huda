@@ -21,9 +21,6 @@ export function ContinueReading({ lastOpened, surah, onContinue }: ContinueReadi
             <BookOpen className="w-4 h-4" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-ink-muted">
-              Last opened in reader (navigation only — not confirmed reading)
-            </p>
             <p className="text-sm font-semibold text-ink truncate">
               {surah ? `${surah.number}. ${surah.name}` : `Surah ${lastOpened.surahNumber}`}, Ayah{' '}
               {lastOpened.ayahNumber}{' '}

@@ -1,6 +1,5 @@
 import {
   AlertCircle,
-  BookOpen,
   ChevronDown,
   ChevronUp,
   Eye,
@@ -94,19 +93,21 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-4 py-10">
-      <div className="w-full max-w-[420px] space-y-5">
+    <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-4 py-8 sm:py-10">
+      <div className="w-full max-w-[420px] space-y-5 animate-page-enter">
         {/* Brand Header */}
         <div className="text-center space-y-2.5">
-          <div className="w-12 h-12 rounded-[14px] bg-primary text-white flex items-center justify-center mx-auto primary-shadow">
-            <BookOpen className="w-6 h-6" strokeWidth={2.1} />
-          </div>
+          <img
+            src="/images/tharteel-logo.jpg"
+            alt="Tharteel — Quran Completion Campaign"
+            className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover mx-auto border border-gold-border bg-[#fbf8f2] card-shadow"
+          />
           <div>
             <h1 className="text-[26px] font-bold tracking-[-0.025em] text-ink leading-tight">
-              Ramadan Quran Tracker
+              Tharteel
             </h1>
-            <p className="text-sm text-ink-muted mt-1">
-              Darul Hasanath · Sign in to continue your recitation journey
+            <p className="text-sm font-medium text-ink-secondary mt-0.5">
+              Quran Completion Campaign
             </p>
           </div>
         </div>
@@ -116,7 +117,7 @@ export function LoginPage() {
           {authNotice && (
             <div
               role="status"
-              className="mb-4 flex items-start gap-2.5 rounded-[12px] bg-accent-amber-soft border border-[#eedbc9] px-3.5 py-2.5 text-xs text-[#915626]"
+              className="mb-4 flex items-start gap-2.5 rounded-[12px] bg-accent-amber-soft border border-[#e6d2a2] px-3.5 py-2.5 text-xs text-[#915626]"
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{authNotice}</span>

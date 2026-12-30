@@ -280,7 +280,6 @@ export function QuranReaderPage() {
     <div className="space-y-5">
       <PageHeader
         title="Read Quran"
-        subtitle={`Khatm #${seqProgress.currentKhatmNumber} · Next expected: Surah ${seqProgress.nextExpectedSurah}:${seqProgress.nextExpectedAyah} (Page ${seqProgress.nextExpectedPage}, Juz ${seqProgress.nextExpectedJuz})`}
         className="mb-1"
         actions={
           <Button

@@ -7,7 +7,7 @@ export const SERVICE_CONFIG: {
   storagePrefix: string;
 } = {
   provider: 'local',
-  appName: 'Ramadan Quran Tracker',
+  appName: 'Tharteel — Quran Completion Campaign',
   institutionName: 'Darul Hasanath',
   storagePrefix: 'rqt_v1_',
 };

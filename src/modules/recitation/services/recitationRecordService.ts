@@ -9,6 +9,7 @@ import type {
   AdminFlagInput,
   AdminRecordsSummary,
   AuditAction,
+  PrayerTime,
   RecitationAuditLog,
   RecitationRecord,
   ResolvedRecitationRange,
@@ -143,6 +144,7 @@ export const recitationRecordService = {
       studentName: input.studentName,
       username: input.username,
       date: input.date,
+      prayerTime: input.prayerTime,
       startTime: input.startTime,
       endTime: input.endTime,
       startPosition: input.range.startPosition,
@@ -194,6 +196,7 @@ export const recitationRecordService = {
     actorName: string;
     actorRole: UserRole;
     date: string;
+    prayerTime?: PrayerTime;
     startTime: string;
     endTime: string;
     range: ResolvedRecitationRange;
@@ -225,6 +228,7 @@ export const recitationRecordService = {
     const updated: RecitationRecord = {
       ...existing,
       date: params.date,
+      prayerTime: params.prayerTime ?? existing.prayerTime,
       startTime: params.startTime,
       endTime: params.endTime,
       startPosition: params.range.startPosition,
