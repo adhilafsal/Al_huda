@@ -12,7 +12,7 @@ export function useAdminProgress(options?: {
   const { records } = useRecitation();
   const { engine } = useQuranMetadata();
   const [registeredStudents, setRegisteredStudents] = useState<
-    Array<{ id: string; fullName: string; username: string }>
+    Array<{ id: string; fullName: string; username: string; groupName: string }>
   >([]);
 
   useEffect(() => {
@@ -22,6 +22,7 @@ export function useAdminProgress(options?: {
           id: a.id,
           fullName: a.fullName,
           username: a.username,
+          groupName: a.groupName || 'Unassigned',
         })),
       );
     });

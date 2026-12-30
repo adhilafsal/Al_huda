@@ -62,7 +62,7 @@ export interface SystemSettingsAuditLog {
 export const DEFAULT_SYSTEM_SETTINGS: SystemSettings = {
   institution: {
     institutionName: 'Darul Hasanath',
-    applicationName: 'Tharteel — Quran Completion Campaign',
+    applicationName: 'Huda — Quran Completion Campaign',
     description: 'Institution-managed Ramadan Quran recitation and sequential Khatm tracker.',
     logoLabel: 'DH',
     contactInfo: '',

@@ -5,7 +5,6 @@ import {
   BookOpen,
   Bookmark,
   CheckCircle2,
-  Clock,
   LayoutGrid,
   Play,
   Plus,
@@ -14,7 +13,6 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { PageHeader } from '../components/layout';
 import {
   Button,
   Card,
@@ -31,7 +29,7 @@ import { getSurahByNumber, SURAHS } from '../data/surahs';
 import { DailyTargetSection, useDailyTarget, useStudentProgress } from '../modules/progress';
 
 /**
- * Clean 5-card Student Journey Dashboard aligned to STRICT SEQUENTIAL KHATM tracking.
+ * Mobile-first Student Journey Dashboard aligned to STRICT SEQUENTIAL KHATM tracking.
  */
 export function DashboardPage() {
   const { bookmarks, isLoading } = useAppData();
@@ -68,7 +66,7 @@ export function DashboardPage() {
   })();
 
   const handleShare = async () => {
-    const shareText = `Tharteel — Quran Completion Campaign: ${seq.completedKhatms} completed Khatm(s) · Khatm #${seq.currentKhatmNumber} (${seq.currentKhatmPercentage}% complete, at Surah ${seq.nextExpectedSurah}:${seq.nextExpectedAyah}).`;
+    const shareText = `Huda — Quran Completion Campaign: ${seq.completedKhatms} completed Khatm(s) · Khatm #${seq.currentKhatmNumber} (${seq.currentKhatmPercentage}% complete, at Surah ${seq.nextExpectedSurah}:${seq.nextExpectedAyah}).`;
     try {
       await navigator.clipboard.writeText(shareText);
     } catch {
@@ -79,52 +77,105 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <PageHeader
-        title="Your Journey"
-        subtitle="Sequential Quran Khatm tracker for Ramadan"
-        className="mb-1"
-        actions={
-          <>
-            <Button
-              variant="primary"
-              size="sm"
-              leftIcon={<Share2 className="w-3.5 h-3.5" />}
+    <div className="space-y-3 sm:space-y-5">
+      {/* Stacked Editorial Hero (Mobile: crisp light card above rich emerald block; Desktop: side-by-side) */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+        {/* Light Primary Hero Card */}
+        <div className="lg:col-span-7 rounded-[26px] sm:rounded-[24px] bg-surface border border-border card-shadow p-6 sm:p-8 flex flex-col justify-between min-h-[210px] sm:min-h-[230px]">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-[32px] sm:text-[38px] font-bold tracking-[-0.03em] text-ink leading-[1.08]">
+                Your Journey
+              </h1>
+              <p className="text-[28px] sm:text-[34px] text-primary leading-[1.1] mt-1">
+                <span className="font-editorial">{seq.currentKhatmPercentage}% complete</span>
+              </p>
+            </div>
+            <button
+              type="button"
               onClick={() => void handleShare()}
+              aria-label="Share Journey"
+              title={copiedNotice ? 'Copied!' : 'Share Journey'}
+              className="w-10 h-10 rounded-[13px] bg-surface-inset border border-border/80 flex items-center justify-center text-ink-secondary hover:text-primary hover:border-primary/40 active:scale-95 transition-all cursor-pointer shrink-0"
             >
-              {copiedNotice ? 'Copied!' : 'Share Journey'}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<BarChart3 className="w-3.5 h-3.5" />}
-              onClick={() => navigate('/student/analytics')}
-            >
-              Analytics
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<Plus className="w-3.5 h-3.5" />}
-              onClick={() => navigate('/student/log')}
-            >
-              Log Reading
-            </Button>
-          </>
-        }
-      />
+              {copiedNotice ? (
+                <CheckCircle2 className="w-4.5 h-4.5 text-primary" />
+              ) : (
+                <Share2 className="w-4.5 h-4.5" />
+              )}
+            </button>
+          </div>
 
-      {/* Exact clean 5-card row (zero truncation!) */}
-      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        <StatCard
-          featured
-          label="Complete"
-          value={`${seq.currentKhatmPercentage}%`}
-          tone="sage"
-          progress={seq.currentKhatmPercentage}
-          icon={<Clock className="w-4.5 h-4.5" />}
-          className="col-span-2 sm:col-span-1"
-        />
+          <div className="mt-6 space-y-4">
+            <ProgressBar value={seq.currentKhatmPercentage} tone="emerald" size="sm" />
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5">
+              <Button
+                variant="primary"
+                size="md"
+                leftIcon={<Plus className="w-4 h-4" />}
+                onClick={() => navigate('/student/log')}
+                className="min-h-[44px] rounded-[13px] sm:rounded-[11px]"
+              >
+                Log Reading
+              </Button>
+              <Button
+                variant="outline"
+                size="md"
+                leftIcon={<BarChart3 className="w-4 h-4" />}
+                onClick={() => navigate('/student/analytics')}
+                className="min-h-[44px] rounded-[13px] sm:rounded-[11px]"
+              >
+                Analytics
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Rich Deep Emerald Action Block */}
+        <div className="lg:col-span-5 rounded-[26px] sm:rounded-[24px] bg-primary text-white p-6 sm:p-8 flex flex-col justify-between min-h-[210px] sm:min-h-[230px] relative overflow-hidden primary-shadow">
+          {/* Subtle architectural glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 w-44 h-44 rounded-full bg-white/[0.06]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-10 -bottom-14 w-36 h-36 rounded-full bg-gold/[0.14]"
+          />
+
+          <div className="relative z-10 min-w-0">
+            <p className="text-[26px] sm:text-[28px] font-bold tracking-[-0.025em] leading-[1.12] text-white">
+              {nextSurah ? nextSurah.name : `Surah ${seq.nextExpectedSurah}`}
+            </p>
+            <p className="text-[24px] sm:text-[26px] leading-[1.12] text-[#f0dfb4] mt-0.5">
+              <span className="font-editorial">
+                Surah {seq.nextExpectedSurah}, Ayah {seq.nextExpectedAyah}
+              </span>
+            </p>
+            <p className="text-xs font-medium text-white/75 mt-2 tabular-nums">
+              Juz {seq.nextExpectedJuz} · Page {seq.nextExpectedPage}
+            </p>
+          </div>
+
+          <div className="relative z-10 mt-6">
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  `/student/read-quran?surah=${seq.nextExpectedSurah}&ayah=${seq.nextExpectedAyah}`,
+                )
+              }
+              className="w-full min-h-[48px] px-5 rounded-[14px] bg-white text-primary text-sm font-bold inline-flex items-center justify-center gap-2.5 hover:bg-[#f7f5ef] active:scale-[0.985] transition-all cursor-pointer shadow-[0_4px_16px_-4px_rgba(8,46,34,0.35)]"
+            >
+              <Play className="w-4 h-4 fill-current shrink-0" />
+              <span>Continue Quran Reading</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Symmetrical 2x2 Bento Stats on Mobile, 4-column Row on Desktop */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
         <StatCard
           label="Khatms"
           value={seq.completedKhatms}
@@ -150,58 +201,6 @@ export function DashboardPage() {
           icon={<Zap className="w-4.5 h-4.5" />}
         />
       </section>
-
-      {/* Continue Quran Reading banner connected to the student's strict sequential cursor */}
-      <Card padding="md" className="sm:px-6 sm:py-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
-            <button
-              type="button"
-              onClick={() =>
-                navigate(
-                  `/student/read-quran?surah=${seq.nextExpectedSurah}&ayah=${seq.nextExpectedAyah}`,
-                )
-              }
-              aria-label="Continue Quran Reading"
-              className="w-11 h-11 rounded-full bg-primary text-white flex items-center justify-center shrink-0 primary-shadow hover:bg-primary-hover transition-colors cursor-pointer"
-            >
-              <Play className="w-4.5 h-4.5 fill-current ml-0.5" />
-            </button>
-            <div className="min-w-0">
-              <p className="text-[15px] font-bold text-ink truncate">
-                Surah {seq.nextExpectedSurah}
-                {nextSurah ? ` · ${nextSurah.name}` : ''}, Ayah {seq.nextExpectedAyah}
-                <span className="text-xs font-normal text-ink-muted">
-                  {' '}
-                  · Juz {seq.nextExpectedJuz} · Page {seq.nextExpectedPage}
-                </span>
-              </p>
-            </div>
-          </div>
-
-          <Button
-            variant="primary"
-            size="md"
-            onClick={() =>
-              navigate(
-                `/student/read-quran?surah=${seq.nextExpectedSurah}&ayah=${seq.nextExpectedAyah}`,
-              )
-            }
-            className="sm:shrink-0"
-          >
-            Continue Quran Reading
-          </Button>
-        </div>
-
-        <div className="mt-4 pt-3.5 border-t border-border/70 flex flex-col items-center gap-1.5">
-          <div className="w-full max-w-[360px]">
-            <ProgressBar value={seq.currentKhatmPercentage} tone="emerald" size="xs" />
-          </div>
-          <p className="text-[11px] font-medium text-ink-muted tabular-nums">
-            {seq.currentKhatmPercentage}% of Khatm #{seq.currentKhatmNumber} sequentially complete
-          </p>
-        </div>
-      </Card>
 
       {/* Pill Tab Bar */}
       <Tabs
@@ -234,12 +233,12 @@ export function DashboardPage() {
         </Link>
       </div>
 
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
         <Card padding="lg" className="lg:col-span-5 flex flex-col items-center justify-center">
           <div className="my-3">
             <ProgressRing
               value={seq.currentKhatmPercentage}
-              size={188}
+              size={180}
               strokeWidth={11}
               label={`Khatm #${seq.currentKhatmNumber}`}
             />
@@ -277,7 +276,7 @@ export function DashboardPage() {
               <div
                 key={surah.number}
                 onClick={() => navigate(`/student/read-quran?surah=${surah.number}`)}
-                className="group flex items-center gap-3 sm:gap-3.5 rounded-[12px] bg-surface-inset border border-border/70 px-3 sm:px-3.5 py-2.5 hover:bg-surface-hover hover:border-border-strong hover:-translate-y-[1px] transition-all duration-150 cursor-pointer"
+                className="group flex items-center gap-3 sm:gap-3.5 rounded-[14px] sm:rounded-[12px] bg-surface-inset border border-border/70 px-3.5 py-3 sm:py-2.5 hover:bg-surface-hover hover:border-border-strong hover:-translate-y-[1px] active:scale-[0.99] transition-all duration-150 cursor-pointer"
               >
                 <SurahNumberBadge number={surah.number} status={status} />
 
@@ -290,8 +289,8 @@ export function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
-                  <div className="w-20 sm:w-28">
+                <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                  <div className="w-16 sm:w-28">
                     <ProgressBar
                       value={pct}
                       tone={status === 'completed' ? 'emerald' : 'auto'}

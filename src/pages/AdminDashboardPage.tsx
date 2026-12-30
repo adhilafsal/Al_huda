@@ -5,6 +5,7 @@ import {
   BookOpen,
   ClipboardList,
   Settings,
+  Sparkles,
   Trophy,
   UserCheck,
   Users,
@@ -55,7 +56,15 @@ export function AdminDashboardPage() {
         title="Admin Dashboard"
         subtitle={`Signed in as ${user?.fullName ?? 'Administrator'} (${user ? ROLE_LABELS[user.role] : 'Admin'})`}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="primary"
+              leftIcon={<Sparkles className="w-3.5 h-3.5" />}
+              onClick={() => navigate('/admin/poster')}
+            >
+              Daily Poster
+            </Button>
             <Button
               size="sm"
               variant="outline"

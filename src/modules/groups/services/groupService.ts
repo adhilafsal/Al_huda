@@ -9,36 +9,66 @@ import type { CreateGroupInput, StudentGroup, UpdateGroupInput } from '../types/
 const GROUPS_KEY = 'student_groups_v1';
 const ACCOUNT_AUDIT_KEY = 'dev_account_audit_logs';
 
-export const INITIAL_STUDENT_GROUPS: StudentGroup[] = [
-  {
-    id: 'grp-youth',
-    name: 'Al-Huda Youth Circle',
-    description: 'Primary Ramadan Quran recitation circle for youth students.',
-    status: 'active',
-    createdAt: '2026-02-10T08:00:00Z',
-    updatedAt: '2026-02-10T08:00:00Z',
-  },
-  {
-    id: 'grp-evening',
-    name: 'Evening Circle',
-    description: 'After-Maghrib reading and revision group.',
-    status: 'active',
-    createdAt: '2026-02-12T08:00:00Z',
-    updatedAt: '2026-02-12T08:00:00Z',
-  },
-  {
-    id: 'grp-fajr',
-    name: 'Fajr Study Group',
-    description: 'Early-morning sequential Khatm cohort.',
-    status: 'active',
-    createdAt: '2026-02-14T08:00:00Z',
-    updatedAt: '2026-02-14T08:00:00Z',
-  },
-];
+export const CLASS_NAMES: string[] = Array.from({ length: 10 }, (_, idx) => `Class ${idx + 1}`);
+
+export const LEGACY_GROUP_MIGRATION_MAP: Record<string, string> = {
+  'Al-Huda Youth Circle': 'Class 1',
+  'Evening Circle': 'Class 2',
+  'Fajr Study Group': 'Class 3',
+};
+
+/**
+ * Natural numeric comparator so "Class 1, Class 2, ..., Class 9, Class 10"
+ * always sorts in proper numeric order rather than alphabetical order.
+ */
+export function compareClassNames(a: string, b: string): number {
+  const numA = /^class\s+(\d+)$/i.exec(a.trim());
+  const numB = /^class\s+(\d+)$/i.exec(b.trim());
+  if (numA && numB) return Number(numA[1]) - Number(numB[1]);
+  if (numA) return -1;
+  if (numB) return 1;
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+export const INITIAL_STUDENT_GROUPS: StudentGroup[] = CLASS_NAMES.map((name, idx) => ({
+  id: `class-${idx + 1}`,
+  name,
+  description: `Students enrolled in ${name}.`,
+  status: 'active',
+  createdAt: `2026-02-${String(10 + idx).padStart(2, '0')}T08:00:00Z`,
+  updatedAt: `2026-02-${String(10 + idx).padStart(2, '0')}T08:00:00Z`,
+}));
 
 function loadGroups(): StudentGroup[] {
   const saved = readStorage<StudentGroup[] | null>(GROUPS_KEY, null);
-  return saved ? saved.map((g) => ({ ...g })) : INITIAL_STUDENT_GROUPS.map((g) => ({ ...g }));
+  if (!saved) {
+    return INITIAL_STUDENT_GROUPS.map((g) => ({ ...g }));
+  }
+
+  // Seamless migration if legacy default groups are still stored in browser localStorage
+  const isLegacyDefaults =
+    saved.length > 0 &&
+    saved.every((g) => g.id === 'grp-youth' || g.id === 'grp-evening' || g.id === 'grp-fajr');
+  if (isLegacyDefaults) {
+    const migrated = INITIAL_STUDENT_GROUPS.map((g) => ({ ...g }));
+    saveGroups(migrated);
+    return migrated;
+  }
+
+  // Ensure any missing standard classes 1–10 are present only when none of the Class 1–10 set exist
+  const hasAnyStandardClass = saved.some((g) => /^class\s+(?:[1-9]|10)$/i.test(g.name));
+  if (!hasAnyStandardClass && saved.length <= 3) {
+    const merged = [
+      ...INITIAL_STUDENT_GROUPS.map((g) => ({ ...g })),
+      ...saved
+        .filter((g) => !LEGACY_GROUP_MIGRATION_MAP[g.name])
+        .map((g) => ({ ...g })),
+    ];
+    saveGroups(merged);
+    return merged;
+  }
+
+  return saved.map((g) => ({ ...g }));
 }
 
 function saveGroups(groups: StudentGroup[]): void {
@@ -67,7 +97,7 @@ function appendAudit(entry: Omit<AccountAuditLog, 'id' | 'timestamp'>): void {
  */
 export const groupService = {
   async listGroups(): Promise<StudentGroup[]> {
-    return loadGroups().sort((a, b) => a.name.localeCompare(b.name));
+    return loadGroups().sort((a, b) => compareClassNames(a.name, b.name));
   },
 
   async getGroupById(id: string): Promise<StudentGroup | null> {

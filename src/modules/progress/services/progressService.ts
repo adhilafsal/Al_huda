@@ -22,7 +22,7 @@ export const progressService = {
 
   getAdminProgressSummary(
     records: RecitationRecord[],
-    registeredStudents: Array<{ id: string; fullName: string; username: string }>,
+    registeredStudents: Array<{ id: string; fullName: string; username: string; groupName?: string }>,
     options?: { dateFrom?: string; dateTo?: string; engine?: QuranMetadataEngine },
   ): AdminProgressSummary {
     return calculateAdminProgressSummary(records, registeredStudents, options);

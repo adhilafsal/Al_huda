@@ -6,7 +6,6 @@ import {
   Badge,
   Button,
   Card,
-  CardDescription,
   CardHeader,
   CardTitle,
   Input,
@@ -35,7 +34,6 @@ export function StudentProfilePage() {
     <div className="space-y-6">
       <PageHeader
         title="Profile Settings"
-        subtitle="View your account details and adjust your personal daily recitation target"
         actions={
           <Button
             variant="outline"
@@ -51,10 +49,7 @@ export function StudentProfilePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <Card padding="lg" className="lg:col-span-6 space-y-4">
           <CardHeader className="mb-1">
-            <div>
-              <CardTitle>Account Information</CardTitle>
-              <CardDescription>Managed by your Darul Hasanath administrator</CardDescription>
-            </div>
+            <CardTitle>Account Information</CardTitle>
           </CardHeader>
 
           <div className="space-y-3 text-sm">
@@ -63,7 +58,7 @@ export function StudentProfilePage() {
               { label: 'Full Name', value: user?.fullName ?? profile?.fullName ?? '—' },
               { label: 'Username', value: `@${user?.username ?? profile?.username ?? '—'}` },
               { label: 'Student ID', value: user?.studentId ?? profile?.studentId ?? 'N/A' },
-              { label: 'Group', value: user?.groupName || 'Unassigned' },
+              { label: 'Class', value: user?.groupName || 'Unassigned' },
             ].map((row) => (
               <div
                 key={row.label}
@@ -85,10 +80,7 @@ export function StudentProfilePage() {
 
         <Card padding="lg" className="lg:col-span-6">
           <CardHeader>
-            <div>
-              <CardTitle>Personal Reading Target</CardTitle>
-              <CardDescription>Permitted self-service preference</CardDescription>
-            </div>
+            <CardTitle>Personal Reading Target</CardTitle>
           </CardHeader>
 
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
@@ -99,7 +91,6 @@ export function StudentProfilePage() {
               max={6236}
               value={dailyGoal}
               onChange={(e) => setDailyGoal(e.target.value)}
-              hint="Used to visualize your benchmark on the Recitation Analytics chart."
               required
             />
 

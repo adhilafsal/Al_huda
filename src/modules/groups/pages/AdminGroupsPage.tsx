@@ -2,11 +2,13 @@ import {
   ArrowRightLeft,
   Award,
   CheckCircle2,
+  Download,
   Edit3,
   Eye,
   FolderPlus,
   Layers,
   Search,
+  Trophy,
   UserMinus,
   UserPlus,
   Users,
@@ -31,8 +33,16 @@ import { useAuth } from '../../../context/AuthContext';
 import { useRecitation } from '../../../context/RecitationContext';
 import { services } from '../../../services';
 import type { AccountActorContext, UserAccount } from '../../../types';
+import {
+  buildDailyCampaignExportData,
+  downloadExportReport,
+  downloadSeparateClassPdfs,
+} from '../../competition/utils/reportExportUtils';
+import { useAdminDailyCampaign } from '../../progress/hooks/useDailyTarget';
+import { getTodayDateInTimeZone } from '../../progress/utils/dailyTargetEngine';
 import { useQuranMetadata } from '../../quran';
 import { AccountStatusBadge } from '../../students/components';
+import { getSystemSettingsSync } from '../../system/services/systemSettingsService';
 import { groupService } from '../services/groupService';
 import type { GroupStatistics, GroupStatus, StudentGroup } from '../types/group';
 import { computeGroupDashboardSummary } from '../utils/groupStats';
@@ -42,11 +52,16 @@ export function AdminGroupsPage() {
   const { records } = useRecitation();
   const { engine } = useQuranMetadata();
 
+  const settings = getSystemSettingsSync();
   const [groups, setGroups] = useState<StudentGroup[]>([]);
   const [students, setStudents] = useState<UserAccount[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [dailyReportDate, setDailyReportDate] = useState(() =>
+    getTodayDateInTimeZone(settings.institution.timeZone),
+  );
+  const [isDownloadingAllPdfs, setIsDownloadingAllPdfs] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   // Create / Edit Group modal
@@ -97,6 +112,66 @@ export function AdminGroupsPage() {
     [groups, students, records, engine],
   );
 
+  const dailySummary = useAdminDailyCampaign(students, dailyReportDate);
+
+  const handleDownloadAllDailyPdfs = async () => {
+    if (filteredStats.length === 0 || isDownloadingAllPdfs) return;
+    setIsDownloadingAllPdfs(true);
+    try {
+      const payloads = filteredStats.map((stat) =>
+        buildDailyCampaignExportData(dailySummary, stat.group.name),
+      );
+      const count = await downloadSeparateClassPdfs(payloads, (done, total) => {
+        setFeedback(`Downloading daily performance PDF ${done} of ${total}…`);
+      });
+      showToast(`Downloaded ${count} separate daily performance PDF${count === 1 ? '' : 's'}.`);
+    } finally {
+      setIsDownloadingAllPdfs(false);
+    }
+  };
+
+  // Rank active classes by completed Khatms DESC, avg partial % DESC, combined ayahs DESC
+  const rankedClasses = useMemo(() => {
+    return [...summary.groupStats]
+      .filter((s) => s.group.status === 'active')
+      .sort((a, b) => {
+        if (b.totalCompletedKhatms !== a.totalCompletedKhatms) {
+          return b.totalCompletedKhatms - a.totalCompletedKhatms;
+        }
+        if (b.averagePartialPercent !== a.averagePartialPercent) {
+          return b.averagePartialPercent - a.averagePartialPercent;
+        }
+        return b.combinedPartialAyahs - a.combinedPartialAyahs;
+      });
+  }, [summary.groupStats]);
+
+  const topPerformingClass = useMemo(() => {
+    const first = rankedClasses[0];
+    if (!first) return null;
+    if (
+      first.totalCompletedKhatms === 0 &&
+      first.averagePartialPercent === 0 &&
+      first.combinedPartialAyahs === 0
+    ) {
+      return null;
+    }
+    return first;
+  }, [rankedClasses]);
+
+  const classRankMap = useMemo(() => {
+    const map = new Map<string, number>();
+    rankedClasses.forEach((stat, idx) => {
+      if (
+        stat.totalCompletedKhatms > 0 ||
+        stat.averagePartialPercent > 0 ||
+        stat.combinedPartialAyahs > 0
+      ) {
+        map.set(stat.group.id, idx + 1);
+      }
+    });
+    return map;
+  }, [rankedClasses]);
+
   const filteredStats = useMemo(() => {
     const q = search.trim().toLowerCase();
     return summary.groupStats.filter((item) => {
@@ -146,18 +221,18 @@ export function AdminGroupsPage() {
           { name: groupName, description: groupDesc, status: groupStatus },
           actor,
         );
-        showToast(`Updated group "${groupName.trim()}".`);
+        showToast(`Updated class "${groupName.trim()}".`);
       } else {
         await groupService.createGroup(
           { name: groupName, description: groupDesc, status: groupStatus },
           actor,
         );
-        showToast(`Created group "${groupName.trim()}".`);
+        showToast(`Created class "${groupName.trim()}".`);
       }
       setFormOpen(false);
       await loadAll();
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : 'Unable to save group.');
+      setFormError(err instanceof Error ? err.message : 'Unable to save class.');
     } finally {
       setSaving(false);
     }
@@ -177,17 +252,29 @@ export function AdminGroupsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Student Groups"
-        subtitle="Darul Hasanath · Organize study circles, assign students, and view sequential Khatm progress"
+        title="Classes"
+        subtitle="Darul Hasanath · Manage Classes 1–10, assign students, and track top performing classes"
         actions={
-          <Button
-            variant="primary"
-            size="sm"
-            leftIcon={<FolderPlus className="w-3.5 h-3.5" />}
-            onClick={openCreateModal}
-          >
-            Create Group
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              isLoading={isDownloadingAllPdfs}
+              disabled={filteredStats.length === 0}
+              leftIcon={<Download className="w-3.5 h-3.5" />}
+              onClick={() => void handleDownloadAllDailyPdfs()}
+            >
+              Daily PDFs ({filteredStats.length})
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<FolderPlus className="w-3.5 h-3.5" />}
+              onClick={openCreateModal}
+            >
+              Create Class
+            </Button>
+          </div>
         }
       />
 
@@ -201,18 +288,82 @@ export function AdminGroupsPage() {
         </div>
       )}
 
+      {/* High Performing Class Spotlight Banner */}
+      {topPerformingClass && (
+        <div className="rounded-[22px] bg-primary text-white p-5 sm:p-6 primary-shadow relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 w-44 h-44 rounded-full bg-white/[0.06]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/3 -bottom-16 w-40 h-40 rounded-full bg-gold/[0.14]"
+          />
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-start gap-4 min-w-0">
+              <div className="w-12 h-12 rounded-[14px] bg-gold text-[#0b2f24] flex items-center justify-center shrink-0 shadow-md">
+                <Trophy className="w-6 h-6" />
+              </div>
+              <div className="min-w-0">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-[#f3dfb0]">
+                  <span>#1 Highest Performing Class</span>
+                </div>
+                <h2 className="text-2xl font-bold tracking-[-0.02em] mt-1 truncate">
+                  {topPerformingClass.group.name}
+                </h2>
+                <p className="text-xs text-white/80 mt-0.5 tabular-nums">
+                  {topPerformingClass.totalCompletedKhatms} completed Khatm
+                  {topPerformingClass.totalCompletedKhatms === 1 ? '' : 's'} ·{' '}
+                  {topPerformingClass.averagePartialPercent}% avg progress ·{' '}
+                  {topPerformingClass.combinedPartialAyahs.toLocaleString()} current ayahs ·{' '}
+                  {topPerformingClass.studentCount} students
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              {rankedClasses.slice(1, 3).map((runner, idx) =>
+                classRankMap.has(runner.group.id) ? (
+                  <div
+                    key={runner.group.id}
+                    className="rounded-[12px] bg-white/10 border border-white/15 px-3 py-2 text-xs tabular-nums"
+                  >
+                    <div className="text-[10px] font-semibold text-[#f3dfb0]">#{idx + 2}</div>
+                    <div className="font-bold text-white">{runner.group.name}</div>
+                    <div className="text-[10.5px] text-white/75">
+                      {runner.totalCompletedKhatms} Khatm · {runner.averagePartialPercent}%
+                    </div>
+                  </div>
+                ) : null,
+              )}
+              <Button
+                variant="gold"
+                size="sm"
+                leftIcon={<Eye className="w-3.5 h-3.5" />}
+                onClick={() => {
+                  setSelectedGroupId(topPerformingClass.group.id);
+                  setAssignStudentIds(new Set());
+                }}
+              >
+                View Class
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Overview KPIs */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <StatCard
           featured
-          label="Total Groups"
+          label="Total Classes"
           value={summary.totalGroups}
           tone="sage"
           progress={summary.totalGroups ? Math.round((summary.activeGroups / summary.totalGroups) * 100) : 0}
           icon={<Layers className="w-4.5 h-4.5" />}
         />
         <StatCard
-          label="Active Groups"
+          label="Active Classes"
           value={summary.activeGroups}
           tone="emerald"
           icon={<CheckCircle2 className="w-4.5 h-4.5" />}
@@ -234,121 +385,166 @@ export function AdminGroupsPage() {
       {/* Search & Filter */}
       <Card padding="md">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div className="sm:col-span-8">
+          <div className="sm:col-span-5">
             <Input
-              label="Search Groups"
-              placeholder="Search group name or description…"
+              label="Search Classes"
+              placeholder="Search class name or description…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               leftIcon={<Search className="w-3.5 h-3.5" />}
             />
           </div>
-          <div className="sm:col-span-4">
+          <div className="sm:col-span-3">
             <Select
               label="Status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               options={[
-                { value: 'all', label: 'All Groups' },
+                { value: 'all', label: 'All Classes' },
                 { value: 'active', label: 'Active' },
                 { value: 'archived', label: 'Archived' },
               ]}
             />
           </div>
+          <div className="sm:col-span-4">
+            <Input
+              label="Daily PDF Date"
+              type="date"
+              value={dailyReportDate}
+              onChange={(e) => setDailyReportDate(e.target.value)}
+            />
+          </div>
         </div>
       </Card>
 
-      {/* Group Cards Grid */}
+      {/* Class Cards Grid */}
       {isLoading ? (
         <Card padding="lg" className="text-center text-sm text-ink-muted py-12">
-          Loading student groups…
+          Loading classes…
         </Card>
       ) : filteredStats.length === 0 ? (
         <EmptyState
           icon={<Layers className="w-5 h-5" />}
-          title="No matching groups"
-          description="Create a new study circle or clear your filters."
+          title="No matching classes"
+          description="Create a new class or clear your filters."
           action={
             <Button size="sm" onClick={openCreateModal}>
-              Create Group
+              Create Class
             </Button>
           }
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredStats.map((stat) => (
-            <Card key={stat.group.id} padding="lg" className="flex flex-col justify-between gap-4">
-              <div className="space-y-2.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="text-[15px] font-bold text-ink truncate">{stat.group.name}</h3>
-                    <p className="text-xs text-ink-muted line-clamp-2 mt-0.5">
-                      {stat.group.description || 'No description provided.'}
-                    </p>
+          {filteredStats.map((stat) => {
+            const rank = classRankMap.get(stat.group.id);
+            const isTopClass = rank === 1;
+            return (
+              <Card
+                key={stat.group.id}
+                padding="lg"
+                variant={isTopClass ? 'tinted' : 'default'}
+                className={[
+                  'flex flex-col justify-between gap-4',
+                  isTopClass ? 'border-t-2 border-t-gold' : '',
+                ].join(' ')}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <h3 className="text-[15px] font-bold text-ink truncate">
+                          {stat.group.name}
+                        </h3>
+                        {rank === 1 && (
+                          <Badge variant="gold">
+                            #1 Top Class
+                          </Badge>
+                        )}
+                        {rank === 2 && <Badge variant="sage">#2</Badge>}
+                        {rank === 3 && <Badge variant="neutral">#3</Badge>}
+                      </div>
+                      <p className="text-xs text-ink-muted line-clamp-2 mt-0.5">
+                        {stat.group.description || 'No description provided.'}
+                      </p>
+                    </div>
+                    <Badge variant={stat.group.status === 'active' ? 'emerald' : 'neutral'}>
+                      {stat.group.status}
+                    </Badge>
                   </div>
-                  <Badge variant={stat.group.status === 'active' ? 'emerald' : 'neutral'}>
-                    {stat.group.status}
-                  </Badge>
+
+                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/70 text-center">
+                    <div>
+                      <div className="text-base font-bold text-ink tabular-nums">
+                        {stat.studentCount}
+                      </div>
+                      <div className="text-[10.5px] text-ink-muted">Students</div>
+                    </div>
+                    <div>
+                      <div className="text-base font-bold text-primary tabular-nums">
+                        {stat.activeStudentCount}
+                      </div>
+                      <div className="text-[10.5px] text-ink-muted">Active</div>
+                    </div>
+                    <div>
+                      <div className="text-base font-bold text-ink tabular-nums">
+                        {stat.totalCompletedKhatms}
+                      </div>
+                      <div className="text-[10.5px] text-ink-muted">Khatms</div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[11px] text-ink-muted tabular-nums">
+                      <span>Avg partial progress</span>
+                      <span className="font-semibold text-ink-secondary">
+                        {stat.averagePartialPercent}%
+                      </span>
+                    </div>
+                    <ProgressBar value={stat.averagePartialPercent} tone="sage" size="xs" />
+                    <div className="text-[10.5px] text-ink-muted tabular-nums">
+                      {stat.combinedPartialAyahs.toLocaleString()} combined partial ayahs
+                    </div>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/70 text-center">
-                  <div>
-                    <div className="text-base font-bold text-ink tabular-nums">
-                      {stat.studentCount}
-                    </div>
-                    <div className="text-[10.5px] text-ink-muted">Students</div>
-                  </div>
-                  <div>
-                    <div className="text-base font-bold text-primary tabular-nums">
-                      {stat.activeStudentCount}
-                    </div>
-                    <div className="text-[10.5px] text-ink-muted">Active</div>
-                  </div>
-                  <div>
-                    <div className="text-base font-bold text-ink tabular-nums">
-                      {stat.totalCompletedKhatms}
-                    </div>
-                    <div className="text-[10.5px] text-ink-muted">Khatms</div>
-                  </div>
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60">
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    leftIcon={<Eye className="w-3.5 h-3.5" />}
+                    onClick={() => {
+                      setSelectedGroupId(stat.group.id);
+                      setAssignStudentIds(new Set());
+                    }}
+                  >
+                    View Details
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    leftIcon={<Download className="w-3.5 h-3.5" />}
+                    onClick={() =>
+                      downloadExportReport(
+                        buildDailyCampaignExportData(dailySummary, stat.group.name),
+                        'pdf',
+                      )
+                    }
+                    aria-label={`Download ${stat.group.name} Daily Performance PDF`}
+                  >
+                    Daily PDF
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    leftIcon={<Edit3 className="w-3.5 h-3.5" />}
+                    onClick={() => openEditModal(stat.group)}
+                  >
+                    Edit
+                  </Button>
                 </div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[11px] text-ink-muted tabular-nums">
-                    <span>Avg partial progress</span>
-                    <span className="font-semibold text-ink-secondary">
-                      {stat.averagePartialPercent}%
-                    </span>
-                  </div>
-                  <ProgressBar value={stat.averagePartialPercent} tone="sage" size="xs" />
-                  <div className="text-[10.5px] text-ink-muted tabular-nums">
-                    {stat.combinedPartialAyahs.toLocaleString()} combined partial ayahs
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 pt-2 border-t border-border/60">
-                <Button
-                  size="sm"
-                  variant="primary"
-                  leftIcon={<Eye className="w-3.5 h-3.5" />}
-                  onClick={() => {
-                    setSelectedGroupId(stat.group.id);
-                    setAssignStudentIds(new Set());
-                  }}
-                >
-                  View Details
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  leftIcon={<Edit3 className="w-3.5 h-3.5" />}
-                  onClick={() => openEditModal(stat.group)}
-                >
-                  Edit
-                </Button>
-              </div>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </div>
       )}
 
@@ -357,9 +553,9 @@ export function AdminGroupsPage() {
         <Card variant="tinted" padding="lg" className="space-y-3">
           <CardHeader className="mb-0">
             <div>
-              <CardTitle>Students Without a Group ({summary.unassignedStudents.length})</CardTitle>
+              <CardTitle>Students Without a Class ({summary.unassignedStudents.length})</CardTitle>
               <CardDescription>
-                Open any group detail view above to assign these students.
+                Open any class detail view above to assign these students.
               </CardDescription>
             </div>
           </CardHeader>
@@ -373,19 +569,19 @@ export function AdminGroupsPage() {
         </Card>
       )}
 
-      {/* Create / Edit Group Modal */}
+      {/* Create / Edit Class Modal */}
       {formOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 backdrop-blur-[2px] p-4"
           role="dialog"
           aria-modal="true"
-          aria-label={editingGroup ? 'Edit group' : 'Create group'}
+          aria-label={editingGroup ? 'Edit class' : 'Create class'}
         >
           <div className="bg-surface border border-border rounded-[20px] card-shadow w-full max-w-md overflow-hidden">
             <div className="flex items-start justify-between gap-4 px-6 py-4.5 border-b border-border/80">
               <div>
                 <h2 className="text-lg font-bold text-ink">
-                  {editingGroup ? 'Edit Group' : 'Create Group'}
+                  {editingGroup ? 'Edit Class' : 'Create Class'}
                 </h2>
                 <p className="text-xs text-ink-muted">
                   Darul Hasanath · Renaming automatically updates assigned students.
@@ -403,8 +599,8 @@ export function AdminGroupsPage() {
 
             <form onSubmit={(e) => void handleSaveGroup(e)} className="px-6 py-5 space-y-4">
               <Input
-                label="Group Name"
-                placeholder="e.g., Fajr Senior Circle"
+                label="Class Name"
+                placeholder="e.g., Class 11"
                 value={groupName}
                 onChange={(e) => setGroupName(e.target.value)}
                 required
@@ -436,7 +632,7 @@ export function AdminGroupsPage() {
                   Cancel
                 </Button>
                 <Button type="submit" size="sm" variant="primary" isLoading={saving}>
-                  {editingGroup ? 'Save Changes' : 'Create Group'}
+                  {editingGroup ? 'Save Changes' : 'Create Class'}
                 </Button>
               </div>
             </form>
@@ -462,7 +658,7 @@ export function AdminGroupsPage() {
                   </Badge>
                 </div>
                 <p className="text-xs text-ink-muted mt-0.5">
-                  {selectedDetail.group.description || 'Darul Hasanath study group'} ·{' '}
+                  {selectedDetail.group.description || 'Darul Hasanath class'} ·{' '}
                   {selectedDetail.studentCount} students · {selectedDetail.totalCompletedKhatms}{' '}
                   completed Khatms
                 </p>
@@ -510,11 +706,11 @@ export function AdminGroupsPage() {
               {/* Members Table */}
               <div className="space-y-2.5">
                 <h3 className="text-xs font-bold text-ink uppercase tracking-wide">
-                  Group Members ({selectedDetail.members.length})
+                  Class Members ({selectedDetail.members.length})
                 </h3>
                 {selectedDetail.members.length === 0 ? (
                   <p className="text-xs text-ink-muted bg-surface-inset rounded-[12px] p-6 text-center">
-                    No students assigned to this group yet.
+                    No students assigned to this class yet.
                   </p>
                 ) : (
                   <div className="overflow-x-auto border border-border rounded-[12px]">
@@ -588,7 +784,7 @@ export function AdminGroupsPage() {
                                 <Button
                                   size="sm"
                                   variant="ghost"
-                                  aria-label={`Remove ${student.fullName} from group`}
+                                  aria-label={`Remove ${student.fullName} from class`}
                                   onClick={() =>
                                     setConfirmAction({
                                       label: `Remove ${student.fullName}`,
@@ -600,7 +796,7 @@ export function AdminGroupsPage() {
                                           actor,
                                         );
                                         await loadAll();
-                                        showToast(`Removed ${student.fullName} from group.`);
+                                        showToast(`Removed ${student.fullName} from class.`);
                                       },
                                     })
                                   }

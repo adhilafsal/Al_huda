@@ -54,6 +54,9 @@ const AdminGroupsPage = lazy(() =>
 const AdminAnalyticsPage = lazy(() =>
   import('./modules/progress').then((m) => ({ default: m.AdminAnalyticsPage })),
 );
+const AdminPosterGeneratorPage = lazy(() =>
+  import('./modules/poster').then((m) => ({ default: m.AdminPosterGeneratorPage })),
+);
 const AdminCompetitionPage = lazy(() =>
   import('./modules/competition').then((m) => ({ default: m.AdminCompetitionPage })),
 );
@@ -254,6 +257,18 @@ export default function App() {
                     <AppShell>
                       <LazyPage>
                         <AdminAnalyticsPage />
+                      </LazyPage>
+                    </AppShell>
+                  </RequireRole>
+                }
+              />
+              <Route
+                path="/admin/poster"
+                element={
+                  <RequireRole allowedRoles={['admin', 'super_admin']}>
+                    <AppShell>
+                      <LazyPage>
+                        <AdminPosterGeneratorPage />
                       </LazyPage>
                     </AppShell>
                   </RequireRole>

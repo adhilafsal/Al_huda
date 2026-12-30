@@ -209,18 +209,23 @@ export function calculateStudentProgress(
  */
 export function calculateAdminProgressSummary(
   allRecords: RecitationRecord[],
-  registeredStudents: Array<{ id: string; fullName: string; username: string }>,
+  registeredStudents: Array<{ id: string; fullName: string; username: string; groupName?: string }>,
   options?: { dateFrom?: string; dateTo?: string; engine?: QuranMetadataEngine },
 ): AdminProgressSummary {
-  const studentMap = new Map<string, { fullName: string; username: string }>();
+  const studentMap = new Map<string, { fullName: string; username: string; groupName: string }>();
   for (const stu of registeredStudents) {
-    studentMap.set(stu.id, { fullName: stu.fullName, username: stu.username });
+    studentMap.set(stu.id, {
+      fullName: stu.fullName,
+      username: stu.username,
+      groupName: stu.groupName?.trim() || 'Unassigned',
+    });
   }
   for (const rec of allRecords) {
     if (!studentMap.has(rec.studentId)) {
       studentMap.set(rec.studentId, {
         fullName: rec.studentName ?? rec.studentId,
         username: rec.username ?? 'user',
+        groupName: 'Unassigned',
       });
     }
   }
@@ -246,6 +251,7 @@ export function calculateAdminProgressSummary(
       studentId,
       studentName: info.fullName,
       username: info.username,
+      groupName: info.groupName,
       totalSessions: snapshot.totalSessions,
       totalAyahsRecited: snapshot.totalAyahsRecited,
       completedCyclesCount: snapshot.completedCyclesCount,

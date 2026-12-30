@@ -1,5 +1,6 @@
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { ChangeEvent, InputHTMLAttributes, ReactNode } from 'react';
 import { useId } from 'react';
+import { DatePickerField } from './DatePicker';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -18,10 +19,59 @@ export function Input({
   className = '',
   id,
   required,
+  type,
+  value,
+  onChange,
+  min,
+  max,
+  disabled,
+  name,
+  placeholder,
   ...props
 }: InputProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
+
+  if (type === 'date') {
+    return (
+      <div className="flex flex-col gap-1.5 w-full">
+        {label && (
+          <label
+            htmlFor={inputId}
+            className="text-xs font-medium text-ink-secondary flex items-center gap-1"
+          >
+            <span>{label}</span>
+            {required && <span className="text-accent-danger">*</span>}
+          </label>
+        )}
+        <DatePickerField
+          id={inputId}
+          name={name}
+          value={typeof value === 'string' ? value : ''}
+          min={typeof min === 'string' ? min : undefined}
+          max={typeof max === 'string' ? max : undefined}
+          disabled={disabled}
+          required={required}
+          placeholder={placeholder}
+          hasError={Boolean(error)}
+          className={className}
+          onChangeValue={(isoDate) => {
+            if (!onChange) return;
+            const synthetic = {
+              target: { value: isoDate, name: name ?? '' },
+              currentTarget: { value: isoDate, name: name ?? '' },
+            } as unknown as ChangeEvent<HTMLInputElement>;
+            onChange(synthetic);
+          }}
+        />
+        {error ? (
+          <p className="text-xs text-accent-danger">{error}</p>
+        ) : (
+          hint && <p className="text-xs text-ink-muted">{hint}</p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-1.5 w-full">
@@ -42,6 +92,14 @@ export function Input({
         )}
         <input
           id={inputId}
+          type={type}
+          name={name}
+          value={value}
+          onChange={onChange}
+          min={min}
+          max={max}
+          disabled={disabled}
+          placeholder={placeholder}
           required={required}
           aria-invalid={Boolean(error)}
           className={[

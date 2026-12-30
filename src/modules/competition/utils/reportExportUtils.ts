@@ -114,6 +114,27 @@ export function downloadExportReport(
   }
 }
 
+/**
+ * Downloads a separate individual PDF file for each payload (e.g., Class 1..Class 10)
+ * with a short delay between downloads so browsers save every file reliably.
+ */
+export async function downloadSeparateClassPdfs(
+  payloads: ExportTablePayload[],
+  onProgress?: (done: number, total: number, currentTitle: string) => void,
+): Promise<number> {
+  let count = 0;
+  for (let i = 0; i < payloads.length; i += 1) {
+    const payload = payloads[i];
+    onProgress?.(i + 1, payloads.length, payload.title);
+    downloadExportReport(payload, 'pdf');
+    count += 1;
+    if (i < payloads.length - 1) {
+      await new Promise((resolve) => window.setTimeout(resolve, 220));
+    }
+  }
+  return count;
+}
+
 /* -------------------------------------------------------------------------- */
 /*                     7 Export Dataset Builders (No Passwords)               */
 /* -------------------------------------------------------------------------- */
@@ -392,15 +413,40 @@ export function buildWinnerListExportData(
 
 export function buildDailyCampaignExportData(
   summary: AdminDailyCampaignSummary,
+  classLabel?: string,
+  statusFilter?: string,
 ): ExportTablePayload {
+  const scopePrefix = classLabel && classLabel !== 'all' ? `${classLabel} — ` : '';
+  const statusSuffix =
+    statusFilter && statusFilter !== 'all'
+      ? ` (${DAILY_TARGET_STATUS_LABELS[statusFilter as keyof typeof DAILY_TARGET_STATUS_LABELS] ?? statusFilter})`
+      : '';
+  const filteredRows = summary.studentRows.filter((r) => {
+    if (classLabel && classLabel !== 'all' && r.groupName !== classLabel) return false;
+    if (statusFilter && statusFilter !== 'all' && r.daily.status !== statusFilter) return false;
+    return true;
+  });
+  const achievedCount = filteredRows.filter(
+    (r) => r.daily.status === 'target_achieved' || r.daily.status === 'target_exceeded',
+  ).length;
+  const totalJuz = Math.round(filteredRows.reduce((s, r) => s + r.daily.juzReadToday, 0) * 100) / 100;
+  const hitPct =
+    filteredRows.length > 0 ? Number(((achievedCount / filteredRows.length) * 100).toFixed(1)) : 0;
+
+  const statusSlug =
+    statusFilter && statusFilter !== 'all' ? `-${safeSlug(statusFilter)}` : '';
+
   return {
-    title: `Daily Target Report (${summary.date})`,
-    subtitle: `Target: ${summary.dailyTarget} Juz/day | Enrolled: ${summary.totalEnrolledStudents} | Achieved: ${summary.studentsAchievedTarget} (${summary.overallAchievementPercent}%) | Total Juz Read: ${summary.totalJuzReadToday}`,
-    fileNameBase: `tharteel-daily-target-${summary.date}`,
+    title: `${scopePrefix}Daily Performance Report${statusSuffix} (${summary.date})`,
+    subtitle: `Target: ${summary.dailyTarget} Juz/day | Enrolled: ${filteredRows.length} | Achieved: ${achievedCount} (${hitPct}%) | Total Juz Read: ${totalJuz}`,
+    fileNameBase:
+      classLabel && classLabel !== 'all'
+        ? `huda-daily-performance-${safeSlug(classLabel)}${statusSlug}-${summary.date}`
+        : `huda-daily-performance${statusSlug}-${summary.date}`,
     headers: [
       'Student Name',
       'Username',
-      'Group',
+      'Class',
       'Date',
       'Juz Read',
       'Daily Target',
@@ -408,11 +454,10 @@ export function buildDailyCampaignExportData(
       'Full Juz Completed',
       'Ayahs Recited',
       'Achievement %',
-      'Status',
       'Total Juz Completed',
       'Target Streak (days)',
     ],
-    rows: summary.studentRows.map((row) => [
+    rows: filteredRows.map((row) => [
       row.studentName,
       row.username,
       row.groupName,
@@ -423,7 +468,6 @@ export function buildDailyCampaignExportData(
       row.daily.completedJuzs,
       row.daily.totalAyahsRecited,
       `${row.daily.achievementPercent}%`,
-      DAILY_TARGET_STATUS_LABELS[row.daily.status],
       row.totalJuzCompleted,
       row.targetStreakDays,
     ]),
@@ -434,11 +478,11 @@ export function buildDailyGroupExportData(
   summary: AdminDailyCampaignSummary,
 ): ExportTablePayload {
   return {
-    title: `Daily Group Target Report (${summary.date})`,
-    subtitle: `Target: ${summary.dailyTarget} Juz/day | Timezone: ${summary.timeZone}`,
-    fileNameBase: `tharteel-daily-groups-${summary.date}`,
+    title: `Daily Class-wise Target Report (${summary.date})`,
+    subtitle: `Target: ${summary.dailyTarget} Juz/day | Timezone: ${summary.timeZone} | Classes: ${summary.groupRows.length}`,
+    fileNameBase: `huda-daily-classes-${summary.date}`,
     headers: [
-      'Group',
+      'Class',
       'Enrolled Students',
       'Achieved Target',
       'Exceeded Target',
@@ -464,22 +508,130 @@ export function buildDailyGroupExportData(
   };
 }
 
+export interface ClassOverallAnalysisRow {
+  className: string;
+  studentCount: number;
+  activeStudents: number;
+  totalKhatms: number;
+  avgKhatmPercent: number;
+  totalAyahs: number;
+  totalSessions: number;
+}
+
+export function buildClassOverallAnalysisExportData(
+  rows: ClassOverallAnalysisRow[],
+  options?: { dateFrom?: string; dateTo?: string },
+): ExportTablePayload {
+  const rangeNote =
+    options?.dateFrom || options?.dateTo
+      ? ` | Period: ${options.dateFrom || 'Start'} to ${options.dateTo || 'Today'}`
+      : '';
+  const totalStudents = rows.reduce((s, r) => s + r.studentCount, 0);
+  const totalKhatms = rows.reduce((s, r) => s + r.totalKhatms, 0);
+
+  return {
+    title: 'Class-wise Overall & Khatm Analysis',
+    subtitle: `Darul Hasanath | Classes: ${rows.length} | Total Students: ${totalStudents} | Completed Khatms: ${totalKhatms}${rangeNote}`,
+    fileNameBase: 'huda-class-overall-analysis',
+    headers: [
+      'Class',
+      'Students',
+      'Active Readers',
+      'Completed Khatms',
+      'Avg Current Khatm %',
+      'Total Ayahs Recited',
+      'Total Sessions',
+    ],
+    rows: rows.map((r) => [
+      r.className,
+      r.studentCount,
+      r.activeStudents,
+      r.totalKhatms,
+      `${r.avgKhatmPercent}%`,
+      r.totalAyahs,
+      r.totalSessions,
+    ]),
+  };
+}
+
+export function buildClassStudentAnalysisExportData(
+  rows: Array<{
+    studentName: string;
+    username: string;
+    groupName: string;
+    completedCyclesCount: number;
+    currentCycleNumber: number;
+    activeCyclePercent: number;
+    totalAyahsRecited: number;
+    totalSessions: number;
+    nextExpectedSurah: number;
+    nextExpectedAyah: number;
+    lastActivityDate: string | null;
+  }>,
+  classLabel: string,
+  options?: { dateFrom?: string; dateTo?: string },
+): ExportTablePayload {
+  const scope = classLabel === 'all' ? 'All Classes' : classLabel;
+  const rangeNote =
+    options?.dateFrom || options?.dateTo
+      ? ` | Period: ${options.dateFrom || 'Start'} to ${options.dateTo || 'Today'}`
+      : '';
+  const totalKhatms = rows.reduce((s, r) => s + r.completedCyclesCount, 0);
+
+  return {
+    title: `${scope} — Student Khatm Analysis`,
+    subtitle: `Darul Hasanath | Students: ${rows.length} | Completed Khatms: ${totalKhatms}${rangeNote}`,
+    fileNameBase: `huda-analysis-${safeSlug(scope)}`,
+    headers: [
+      'Rank',
+      'Student Name',
+      'Username',
+      'Class',
+      'Completed Khatms',
+      'Current Khatm',
+      'Progress %',
+      'Next Position',
+      'Total Ayahs',
+      'Sessions',
+      'Last Activity',
+    ],
+    rows: rows.map((r, idx) => [
+      idx + 1,
+      r.studentName,
+      r.username,
+      r.groupName,
+      r.completedCyclesCount,
+      `#${r.currentCycleNumber}`,
+      `${r.activeCyclePercent}%`,
+      `${r.nextExpectedSurah}:${r.nextExpectedAyah}`,
+      r.totalAyahsRecited,
+      r.totalSessions,
+      r.lastActivityDate ?? '-',
+    ]),
+  };
+}
+
 export function buildCampaignPeriodExportData(
   granularity: 'daily' | 'weekly' | 'monthly',
   rows: CampaignPeriodRow[],
   dailyTarget: number,
+  scopeLabel?: string,
 ): ExportTablePayload {
+  const scopePrefix = scopeLabel && scopeLabel !== 'all' ? `${scopeLabel} — ` : '';
   const titleLabel =
     granularity === 'daily'
-      ? 'Daily Campaign Report'
+      ? `${scopePrefix}Daily Campaign Report`
       : granularity === 'weekly'
-        ? 'Weekly Campaign Report'
-        : 'Monthly Campaign Report';
+        ? `${scopePrefix}Weekly Campaign Report`
+        : `${scopePrefix}Monthly Campaign Report`;
 
   return {
     title: titleLabel,
-    subtitle: `Tharteel Official Target: ${dailyTarget} Juz/day`,
-    fileNameBase: `tharteel-${granularity}-campaign-report`,
+    subtitle: `Huda Official Target: ${dailyTarget} Juz/day${scopeLabel && scopeLabel !== 'all' ? ` | Class: ${scopeLabel}` : ''}`,
+    fileNameBase:
+      scopeLabel && scopeLabel !== 'all'
+        ? `huda-${granularity}-${safeSlug(scopeLabel)}-report`
+        : `huda-${granularity}-campaign-report`,
     headers: [
       'Period',
       'Active Student-Days',

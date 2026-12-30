@@ -47,7 +47,7 @@ function makeStudent(overrides: Partial<UserAccount> & { id: string; username: s
     studentId: `DH-${overrides.id}`,
     role: 'student',
     status: 'active',
-    groupName: 'Al-Huda Youth Circle',
+    groupName: 'Class 1',
     createdAt: '2026-02-01T00:00:00Z',
     lastLoginAt: null,
     ...overrides,

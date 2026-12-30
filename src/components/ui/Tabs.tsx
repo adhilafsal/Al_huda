@@ -21,8 +21,8 @@ export function Tabs({ items, activeId, onChange, className = '' }: TabsProps) {
     <div
       role="tablist"
       className={[
-        'bg-surface border border-border card-shadow rounded-[15px] p-1.5',
-        'flex items-center gap-1 overflow-x-auto max-w-full',
+        'bg-surface border border-border card-shadow rounded-[18px] sm:rounded-[15px] p-1.5',
+        'flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full',
         className,
       ]
         .filter(Boolean)
@@ -31,7 +31,7 @@ export function Tabs({ items, activeId, onChange, className = '' }: TabsProps) {
       {items.map((item) => {
         const isActive = item.id === activeId;
         const sharedClass = [
-          'inline-flex items-center justify-center gap-2 min-h-[36px] px-3.5 sm:px-4 py-1.5 rounded-[10px] text-xs sm:text-[13px] font-medium whitespace-nowrap transition-all duration-150 cursor-pointer shrink-0',
+          'inline-flex items-center justify-center gap-2 min-h-[40px] sm:min-h-[36px] px-3.5 sm:px-4 py-1.5 rounded-[12px] sm:rounded-[10px] text-xs sm:text-[13px] font-medium whitespace-nowrap transition-all duration-150 cursor-pointer shrink-0 flex-1 sm:flex-initial',
           isActive
             ? 'bg-primary text-white shadow-[0_2px_8px_-2px_rgba(14,74,56,0.34)]'
             : 'text-ink-secondary hover:bg-surface-hover hover:text-ink',

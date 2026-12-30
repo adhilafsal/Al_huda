@@ -58,18 +58,20 @@ test('group creation, duplicate rejection, and rename syncing work safely', asyn
     /already exists/i,
   );
 
-  // Rename an existing group containing students -> keeps students linked!
+  // Rename an existing class containing students -> keeps students linked!
   const groups = await groupService.listGroups();
-  const youth = groups.find((g) => g.name === 'Al-Huda Youth Circle');
-  assert.ok(youth);
+  assert.ok(groups.some((g) => g.name === 'Class 1'));
+  assert.ok(groups.some((g) => g.name === 'Class 10'));
+  const class1 = groups.find((g) => g.name === 'Class 1');
+  assert.ok(class1);
 
   await groupService.updateGroup(
-    youth.id,
-    { name: 'Darul Hasanath Youth', description: 'Renamed circle' },
+    class1.id,
+    { name: 'Class 1 - A', description: 'Renamed section' },
     adminActor,
   );
   const stu1 = await mockAccountService.getAccountById('student-1');
-  assert.equal(stu1?.groupName, 'Darul Hasanath Youth');
+  assert.equal(stu1?.groupName, 'Class 1 - A');
 });
 
 test('bulk assign, transfer, and remove keep single group invariant and preserve all Khatms & records', async () => {
@@ -78,19 +80,19 @@ test('bulk assign, transfer, and remove keep single group invariant and preserve
   const beforeProg = computeStudentSequentialProgress('student-2', beforeRecs);
   assert.equal(beforeProg.completedKhatms, 1);
 
-  // Transfer student-1 & student-2 to Evening Circle
+  // Transfer student-1 & student-2 to Class 2
   const changed = await groupService.assignStudentsToGroup(
     ['student-1', 'student-2'],
-    'Evening Circle',
+    'Class 2',
     adminActor,
-    'Rebalancing circles',
+    'Rebalancing classes',
   );
   assert.equal(changed, 2);
 
   const s1 = await mockAccountService.getAccountById('student-1');
   const s2 = await mockAccountService.getAccountById('student-2');
-  assert.equal(s1?.groupName, 'Evening Circle');
-  assert.equal(s2?.groupName, 'Evening Circle');
+  assert.equal(s1?.groupName, 'Class 2');
+  assert.equal(s2?.groupName, 'Class 2');
 
   // Remove student-2 from group -> unassigned
   await groupService.assignStudentsToGroup(['student-2'], '', adminActor);
@@ -121,12 +123,12 @@ test('group statistics use sequential Khatm engine (partial progress never count
 
   const summary = computeGroupDashboardSummary(groups, students, records);
   assert.equal(summary.totalStudents, 3);
-  const youthStat = summary.groupStats.find((g) => g.group.name === 'Al-Huda Youth Circle');
-  assert.ok(youthStat);
+  const class1Stat = summary.groupStats.find((g) => g.group.name === 'Class 1');
+  assert.ok(class1Stat);
   // student-1 has 0 Khatms (56 partial ayahs), student-2 has 1 completed Khatm + 27 partial
-  assert.equal(youthStat.studentCount, 2);
-  assert.equal(youthStat.totalCompletedKhatms, 1);
-  assert.equal(youthStat.combinedPartialAyahs, 83);
+  assert.equal(class1Stat.studentCount, 2);
+  assert.equal(class1Stat.totalCompletedKhatms, 1);
+  assert.equal(class1Stat.combinedPartialAyahs, 83);
 });
 
 test('unauthorized student actors are blocked from managing groups', async () => {
@@ -135,7 +137,7 @@ test('unauthorized student actors are blocked from managing groups', async () =>
     /Unauthorized/i,
   );
   await assert.rejects(
-    groupService.assignStudentsToGroup(['student-1'], 'Evening Circle', studentActor),
+    groupService.assignStudentsToGroup(['student-1'], 'Class 2', studentActor),
     /Unauthorized/i,
   );
 });

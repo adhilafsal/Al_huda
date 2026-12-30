@@ -707,7 +707,14 @@ export function computeAdminDailyCampaignSummary(
       achievementPercent:
         g.studentCount > 0 ? Number(((g.achievedCount / g.studentCount) * 100).toFixed(1)) : 0,
     }))
-    .sort((a, b) => b.totalJuzRead - a.totalJuzRead || a.groupName.localeCompare(b.groupName));
+    .sort((a, b) => {
+      const numA = /^class\s+(\d+)$/i.exec(a.groupName.trim());
+      const numB = /^class\s+(\d+)$/i.exec(b.groupName.trim());
+      if (numA && numB) return Number(numA[1]) - Number(numB[1]);
+      if (numA) return -1;
+      if (numB) return 1;
+      return b.totalJuzRead - a.totalJuzRead || a.groupName.localeCompare(b.groupName, undefined, { numeric: true });
+    });
 
   const totalEnrolledStudents = students.length;
   const overallAchievementPercent =

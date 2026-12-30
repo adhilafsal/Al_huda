@@ -13,7 +13,6 @@ import {
   Badge,
   Button,
   Card,
-  CardDescription,
   CardHeader,
   CardTitle,
   Input,
@@ -370,10 +369,7 @@ export function RecitationLogPage() {
             {/* Step 1: Date & Prayer Time */}
             <Card padding="lg" className="space-y-4">
               <CardHeader className="mb-1">
-                <div>
-                  <CardTitle>1. Session Date & Prayer Time</CardTitle>
-                  <CardDescription>Record multiple sequential sessions per day by prayer time</CardDescription>
-                </div>
+                <CardTitle>1. Session Date & Prayer Time</CardTitle>
               </CardHeader>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -400,12 +396,7 @@ export function RecitationLogPage() {
             {/* Step 2: Select Ending Position */}
             <Card padding="lg" className="space-y-4">
               <CardHeader className="mb-1">
-                <div>
-                  <CardTitle>2. Where Did You Stop?</CardTitle>
-                  <CardDescription>
-                    Choose your ending Surah and Ayah — ending page and Juz are derived automatically
-                  </CardDescription>
-                </div>
+                <CardTitle>2. Where Did You Stop?</CardTitle>
               </CardHeader>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">

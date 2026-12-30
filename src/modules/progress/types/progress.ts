@@ -122,6 +122,7 @@ export interface AdminStudentProgressRow {
   studentId: string;
   studentName: string;
   username: string;
+  groupName: string;
   totalSessions: number;
   totalAyahsRecited: number;
   completedCyclesCount: number;

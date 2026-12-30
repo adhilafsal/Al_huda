@@ -131,7 +131,7 @@ export function DailyTargetAchievedModal({
           </div>
 
           <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#f0d28a] mt-3">
-            Tharteel Daily Target
+            Huda Daily Target
           </p>
           <h2
             id="daily-target-achieved-title"

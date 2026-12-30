@@ -3,6 +3,7 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
+  Download,
   Eye,
   Search,
   UserCheck,
@@ -10,29 +11,61 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { PageHeader } from '../../../components/layout';
 import {
   Badge,
   Button,
   Card,
+  CardHeader,
+  CardTitle,
   EmptyState,
   Input,
   ProgressBar,
   Select,
   StatCard,
 } from '../../../components/ui';
+import { useRecitation } from '../../../context/RecitationContext';
+import {
+  buildCampaignPeriodExportData,
+  buildClassOverallAnalysisExportData,
+  buildClassStudentAnalysisExportData,
+  downloadExportReport,
+  downloadSeparateClassPdfs,
+  type ClassOverallAnalysisRow,
+} from '../../competition/utils/reportExportUtils';
+import { CLASS_NAMES, compareClassNames } from '../../groups/services/groupService';
+import { useQuranMetadata } from '../../quran';
+import { getSystemSettingsSync } from '../../system/services/systemSettingsService';
 import { CompletionHistory } from '../components/CompletionHistory';
 import { RecitationBarChart } from '../components/ProgressChart';
 import { QuranCompletionCard } from '../components/QuranCompletionCard';
 import { useAdminProgress } from '../hooks';
 import type { AdminStudentProgressRow } from '../types/progress';
+import { buildCampaignPeriodReport } from '../utils/dailyTargetEngine';
 
 export function AdminAnalyticsPage() {
+  const { records } = useRecitation();
+  const { engine } = useQuranMetadata();
+  const settings = getSystemSettingsSync();
+
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [studentQuery, setStudentQuery] = useState('');
+  const [classFilter, setClassFilter] = useState('all');
   const [completionFilter, setCompletionFilter] = useState('all');
   const [progressFilter, setProgressFilter] = useState('all');
+  const [onlyNonEmptyPdf, setOnlyNonEmptyPdf] = useState(true);
+  const [batchStatus, setBatchStatus] = useState('');
+  const [isBatchDownloading, setIsBatchDownloading] = useState(false);
   const [inspectRow, setInspectRow] = useState<AdminStudentProgressRow | null>(null);
 
   const summary = useAdminProgress({
@@ -40,9 +73,48 @@ export function AdminAnalyticsPage() {
     dateTo: dateTo || undefined,
   });
 
+  // Always include Classes 1–10 plus any custom class/group names
+  const allClassNames = useMemo(() => {
+    const names = new Set<string>([
+      ...CLASS_NAMES,
+      ...summary.rows.map((r) => r.groupName).filter(Boolean),
+    ]);
+    return Array.from(names).sort(compareClassNames);
+  }, [summary.rows]);
+
+  // Class-wise overall & Khatm breakdown (Classes 1–10)
+  const classSummaryRows = useMemo<ClassOverallAnalysisRow[]>(() => {
+    return allClassNames.map((className) => {
+      const members = summary.rows.filter((r) => r.groupName === className);
+      const studentCount = members.length;
+      const activeStudents = members.filter((r) => r.totalSessions > 0).length;
+      const totalKhatms = members.reduce((s, r) => s + r.completedCyclesCount, 0);
+      const avgKhatmPercent =
+        studentCount > 0
+          ? Number(
+              (
+                members.reduce((s, r) => s + r.activeCyclePercent, 0) / studentCount
+              ).toFixed(1),
+            )
+          : 0;
+      const totalAyahs = members.reduce((s, r) => s + r.totalAyahsRecited, 0);
+      const totalSessions = members.reduce((s, r) => s + r.totalSessions, 0);
+      return {
+        className,
+        studentCount,
+        activeStudents,
+        totalKhatms,
+        avgKhatmPercent,
+        totalAyahs,
+        totalSessions,
+      };
+    });
+  }, [allClassNames, summary.rows]);
+
   const filteredRows = useMemo(() => {
     const q = studentQuery.trim().toLowerCase();
     return summary.rows.filter((row) => {
+      if (classFilter !== 'all' && row.groupName !== classFilter) return false;
       if (q && !row.studentName.toLowerCase().includes(q) && !row.username.toLowerCase().includes(q)) {
         return false;
       }
@@ -56,15 +128,114 @@ export function AdminAnalyticsPage() {
       if (progressFilter === 'over75' && row.activeCyclePercent <= 75) return false;
       return true;
     });
-  }, [summary.rows, studentQuery, completionFilter, progressFilter]);
+  }, [summary.rows, classFilter, studentQuery, completionFilter, progressFilter]);
+
+  const classChartData = classSummaryRows.map((c) => ({
+    label: c.className.replace(/^Class\s+/i, 'C'),
+    fullLabel: c.className,
+    avgPercent: c.avgKhatmPercent,
+    khatms: c.totalKhatms,
+  }));
+
+  const handleDownloadPeriodPdf = (granularity: 'daily' | 'weekly' | 'monthly') => {
+    const scopedStudents = (
+      classFilter === 'all'
+        ? summary.rows
+        : summary.rows.filter((r) => r.groupName === classFilter)
+    ).map((r) => ({ id: r.studentId }));
+
+    const rows = buildCampaignPeriodReport(scopedStudents, records, granularity, {
+      dailyTarget: settings.competitionDefaults.dailyJuzTarget,
+      timeZone: settings.institution.timeZone,
+      engine: engine ?? undefined,
+    });
+    const payload = buildCampaignPeriodExportData(
+      granularity,
+      rows,
+      settings.competitionDefaults.dailyJuzTarget,
+      classFilter,
+    );
+    downloadExportReport(payload, 'pdf');
+  };
+
+  const separatePdfClasses = useMemo(() => {
+    const base =
+      classFilter === 'all'
+        ? classSummaryRows
+        : classSummaryRows.filter((c) => c.className === classFilter);
+    return onlyNonEmptyPdf && classFilter === 'all'
+      ? base.filter((c) => c.studentCount > 0)
+      : base;
+  }, [classSummaryRows, classFilter, onlyNonEmptyPdf]);
+
+  const handleDownloadSeparateClassPdfs = async () => {
+    if (separatePdfClasses.length === 0 || isBatchDownloading) return;
+    setIsBatchDownloading(true);
+    try {
+      const payloads = separatePdfClasses.map((c) => {
+        const classStudents = filteredRows.filter((r) => r.groupName === c.className);
+        return buildClassStudentAnalysisExportData(classStudents, c.className, {
+          dateFrom: dateFrom || undefined,
+          dateTo: dateTo || undefined,
+        });
+      });
+      const count = await downloadSeparateClassPdfs(payloads, (done, total) => {
+        setBatchStatus(`Downloading PDF ${done} of ${total}…`);
+      });
+      setBatchStatus(`Downloaded ${count} separate class PDF${count === 1 ? '' : 's'}.`);
+      window.setTimeout(() => setBatchStatus(''), 3500);
+    } finally {
+      setIsBatchDownloading(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Cohort Khatm Analytics"
-        subtitle="Private admin ranking by completed sequential Khatms (partial progress shown separately)"
-        actions={<Badge variant="blue">Admin Only · Private</Badge>}
+        title="Class & Cohort Analytics"
+        subtitle="Class 1–10 overall Khatm progress, period reports, and PDF downloads"
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              leftIcon={<Download className="w-3.5 h-3.5" />}
+              onClick={() =>
+                downloadExportReport(
+                  buildClassOverallAnalysisExportData(classSummaryRows, {
+                    dateFrom: dateFrom || undefined,
+                    dateTo: dateTo || undefined,
+                  }),
+                  'pdf',
+                )
+              }
+            >
+              Summary PDF
+            </Button>
+            <Button
+              size="sm"
+              variant="primary"
+              isLoading={isBatchDownloading}
+              disabled={separatePdfClasses.length === 0}
+              leftIcon={<Download className="w-3.5 h-3.5" />}
+              onClick={() => void handleDownloadSeparateClassPdfs()}
+            >
+              {classFilter === 'all'
+                ? `Separate PDFs (${separatePdfClasses.length})`
+                : `${classFilter} PDF`}
+            </Button>
+          </div>
+        }
       />
+
+      {batchStatus && (
+        <div
+          role="status"
+          className="rounded-[12px] bg-primary-soft border border-[#c6ded3] px-4 py-2 text-xs font-medium text-primary"
+        >
+          {batchStatus}
+        </div>
+      )}
 
       {/* Overall Cohort KPIs */}
       <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -81,9 +252,143 @@ export function AdminAnalyticsPage() {
         />
       </section>
 
+      {/* Class-wise Analysis (Classes 1–10) */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <Card padding="lg" className="lg:col-span-5 space-y-3">
+          <CardHeader className="mb-0">
+            <CardTitle className="text-base">Avg Khatm Progress by Class</CardTitle>
+          </CardHeader>
+          <div className="h-60 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={classChartData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e3ddd0" />
+                <XAxis dataKey="label" tick={{ fontSize: 10.5, fill: '#6c7a70' }} />
+                <YAxis unit="%" tick={{ fontSize: 10.5, fill: '#6c7a70' }} domain={[0, 100]} />
+                <Tooltip
+                  formatter={(value: number) => [`${value}%`, 'Avg Progress']}
+                  labelFormatter={(_, payload) =>
+                    String(payload?.[0]?.payload?.fullLabel ?? '')
+                  }
+                />
+                <Bar dataKey="avgPercent" name="Avg Progress %" fill="#0e4a38" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-border/70">
+            <Button
+              size="sm"
+              variant="outline"
+              leftIcon={<Download className="w-3.5 h-3.5" />}
+              onClick={() => handleDownloadPeriodPdf('daily')}
+            >
+              Daily PDF
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              leftIcon={<Download className="w-3.5 h-3.5" />}
+              onClick={() => handleDownloadPeriodPdf('weekly')}
+            >
+              Weekly PDF
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              leftIcon={<Download className="w-3.5 h-3.5" />}
+              onClick={() => handleDownloadPeriodPdf('monthly')}
+            >
+              Monthly PDF
+            </Button>
+          </div>
+        </Card>
+
+        <Card padding="lg" className="lg:col-span-7 space-y-3">
+          <CardHeader className="mb-0">
+            <CardTitle className="text-base">Class 1–10 Analysis & PDF Downloads</CardTitle>
+          </CardHeader>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-border text-ink-muted">
+                <tr>
+                  <th className="py-2 pr-3 font-semibold">Class</th>
+                  <th className="py-2 pr-2 font-semibold">Students</th>
+                  <th className="py-2 pr-2 font-semibold">Active</th>
+                  <th className="py-2 pr-2 font-semibold">Khatms</th>
+                  <th className="py-2 pr-2 font-semibold">Avg %</th>
+                  <th className="py-2 pr-2 font-semibold">Ayahs</th>
+                  <th className="py-2 font-semibold text-right">PDF</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/70">
+                {classSummaryRows.map((c) => {
+                  const classStudents = summary.rows.filter((r) => r.groupName === c.className);
+                  return (
+                    <tr
+                      key={c.className}
+                      className={
+                        classFilter === c.className
+                          ? 'bg-primary-soft/50'
+                          : 'hover:bg-surface-hover/50'
+                      }
+                    >
+                      <td className="py-2 pr-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setClassFilter((prev) => (prev === c.className ? 'all' : c.className))
+                          }
+                          className="font-semibold text-ink hover:text-primary cursor-pointer"
+                        >
+                          {c.className}
+                        </button>
+                      </td>
+                      <td className="py-2 pr-2 tabular-nums">{c.studentCount}</td>
+                      <td className="py-2 pr-2 tabular-nums">{c.activeStudents}</td>
+                      <td className="py-2 pr-2 tabular-nums font-semibold text-primary">
+                        {c.totalKhatms}
+                      </td>
+                      <td className="py-2 pr-2 tabular-nums">{c.avgKhatmPercent}%</td>
+                      <td className="py-2 pr-2 tabular-nums">{c.totalAyahs.toLocaleString()}</td>
+                      <td className="py-2 text-right">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          leftIcon={<Download className="w-3 h-3" />}
+                          onClick={() =>
+                            downloadExportReport(
+                              buildClassStudentAnalysisExportData(classStudents, c.className, {
+                                dateFrom: dateFrom || undefined,
+                                dateTo: dateTo || undefined,
+                              }),
+                              'pdf',
+                            )
+                          }
+                          aria-label={`Download ${c.className} Analysis PDF`}
+                        >
+                          PDF
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </section>
+
       {/* Filters */}
       <Card padding="md">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <Select
+            label="Class"
+            value={classFilter}
+            onChange={(e) => setClassFilter(e.target.value)}
+            options={[
+              { value: 'all', label: 'All Classes (1–10)' },
+              ...allClassNames.map((c) => ({ value: c, label: c })),
+            ]}
+          />
           <Input
             label="Student / Username"
             placeholder="Search student…"
@@ -116,6 +421,20 @@ export function AdminAnalyticsPage() {
             ]}
           />
         </div>
+        <div className="mt-3 pt-3 border-t border-border/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <label className="inline-flex items-center gap-2 text-ink-secondary cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={onlyNonEmptyPdf}
+              onChange={(e) => setOnlyNonEmptyPdf(e.target.checked)}
+              className="accent-[#0e4a38] rounded"
+            />
+            <span>Separate PDF download: only classes with students</span>
+          </label>
+          <span className="text-[11px] text-ink-muted">
+            Filters above apply to every downloaded class PDF.
+          </span>
+        </div>
       </Card>
 
       {/* Student-wise Table */}
@@ -123,7 +442,7 @@ export function AdminAnalyticsPage() {
         <EmptyState
           icon={<Users className="w-5 h-5" />}
           title="No students match these filters"
-          description="Try broadening your search or progress filters."
+          description="Try broadening your search, class, or progress filters."
         />
       ) : (
         <Card padding="none" className="overflow-hidden">
@@ -132,6 +451,7 @@ export function AdminAnalyticsPage() {
               <thead>
                 <tr className="bg-surface-inset border-b border-border text-ink-muted font-semibold">
                   <th className="py-3 px-4">Student</th>
+                  <th className="py-3 px-4">Class</th>
                   <th className="py-3 px-4 text-right">Completed Khatms</th>
                   <th className="py-3 px-4">Current Position</th>
                   <th className="py-3 px-4">Partial Progress</th>
@@ -146,6 +466,9 @@ export function AdminAnalyticsPage() {
                     <td className="py-3 px-4">
                       <div className="font-semibold text-ink">{row.studentName}</div>
                       <div className="text-[11px] text-ink-muted">@{row.username}</div>
+                    </td>
+                    <td className="py-3 px-4 text-ink-secondary whitespace-nowrap">
+                      {row.groupName}
                     </td>
                     <td className="py-3 px-4 text-right">
                       <Badge variant={row.completedCyclesCount > 0 ? 'emerald' : 'neutral'}>
@@ -205,10 +528,8 @@ export function AdminAnalyticsPage() {
               <div>
                 <h2 className="text-lg font-bold text-ink">{inspectRow.studentName}</h2>
                 <p className="text-xs text-ink-muted">
-                  @{inspectRow.username} · Deterministic cycle calculation breakdown (
-                  {inspectRow.snapshot.totalSessions} eligible sessions,{' '}
-                  {inspectRow.snapshot.excludedSessions} excluded,{' '}
-                  {inspectRow.snapshot.flaggedSessions} flagged)
+                  @{inspectRow.username} · {inspectRow.groupName} ·{' '}
+                  {inspectRow.snapshot.totalSessions} eligible sessions
                 </p>
               </div>
               <button

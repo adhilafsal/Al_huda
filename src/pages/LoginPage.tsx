@@ -94,97 +94,106 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen bg-canvas flex flex-col items-center justify-center px-4 py-8 sm:py-10">
-      <div className="w-full max-w-[420px] space-y-5 animate-page-enter">
-        {/* Brand Header */}
-        <div className="text-center space-y-2.5">
-          <img
-            src="/images/tharteel-logo.jpg"
-            alt="Tharteel — Quran Completion Campaign"
-            className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover mx-auto border border-gold-border bg-[#fbf8f2] card-shadow"
-          />
-          <div>
-            <h1 className="text-[26px] font-bold tracking-[-0.025em] text-ink leading-tight">
-              Tharteel
-            </h1>
-            <p className="text-sm font-medium text-ink-secondary mt-0.5">
-              Quran Completion Campaign
+      <div className="w-full max-w-[420px] space-y-4 animate-page-enter">
+        {/* Unified Executive Sign-In Card with Black Brand Header */}
+        <div className="rounded-[24px] overflow-hidden bg-surface border border-border card-shadow">
+          {/* Sleek Black Logo Section */}
+          <div className="bg-[#0a0a0a] px-6 py-8 text-center relative border-b-2 border-[#c59a3f]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(197,154,63,0.14),transparent_65%)]"
+            />
+            <div className="relative z-10 space-y-3">
+              <img
+                src="/images/huda-logo.png"
+                alt="Huda — Quran Completion Campaign"
+                className="h-16 sm:h-[72px] w-auto max-w-[240px] object-contain mx-auto"
+              />
+              <div>
+                <h1 className="text-[22px] font-bold tracking-[-0.02em] text-white leading-tight">
+                  Huda
+                </h1>
+                <p className="text-[11px] font-medium tracking-[0.12em] uppercase text-[#e6c97f] mt-1">
+                  Quran Completion Campaign
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Clean Sign-In Form */}
+          <div className="p-6 sm:p-7">
+            {authNotice && (
+              <div
+                role="status"
+                className="mb-4 flex items-start gap-2.5 rounded-[12px] bg-accent-amber-soft border border-[#e6d2a2] px-3.5 py-2.5 text-xs text-[#915626]"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{authNotice}</span>
+              </div>
+            )}
+
+            {error && (
+              <div
+                role="alert"
+                className="mb-4 flex items-start gap-2.5 rounded-[12px] bg-accent-danger-soft border border-[#ecc9c5] px-3.5 py-2.5 text-xs text-accent-danger"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-4">
+              <Input
+                label="Username"
+                name="username"
+                autoComplete="username"
+                placeholder="e.g. student01"
+                value={username}
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  if (fieldErrors.username) setFieldErrors((prev) => ({ ...prev, username: undefined }));
+                }}
+                error={fieldErrors.username}
+                leftIcon={<User className="w-4 h-4" />}
+                required
+              />
+
+              <Input
+                label="Password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                }}
+                error={fieldErrors.password}
+                leftIcon={<Lock className="w-4 h-4" />}
+                rightIcon={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="text-ink-muted hover:text-ink transition-colors cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                }
+                required
+              />
+
+              <Button type="submit" fullWidth size="lg" isLoading={isSubmitting} className="mt-1">
+                {isSubmitting ? 'Signing in…' : 'Sign In'}
+              </Button>
+            </form>
+
+            <p className="text-[11px] text-ink-muted text-center mt-5">
+              Darul Hasanath · Official Portal
             </p>
           </div>
         </div>
-
-        {/* Main Login Card */}
-        <Card padding="lg" className="sm:p-7">
-          {authNotice && (
-            <div
-              role="status"
-              className="mb-4 flex items-start gap-2.5 rounded-[12px] bg-accent-amber-soft border border-[#e6d2a2] px-3.5 py-2.5 text-xs text-[#915626]"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{authNotice}</span>
-            </div>
-          )}
-
-          {error && (
-            <div
-              role="alert"
-              className="mb-4 flex items-start gap-2.5 rounded-[12px] bg-accent-danger-soft border border-[#ecc9c5] px-3.5 py-2.5 text-xs text-accent-danger"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-4">
-            <Input
-              label="Username"
-              name="username"
-              autoComplete="username"
-              placeholder="e.g. student01"
-              value={username}
-              onChange={(e) => {
-                setUsername(e.target.value);
-                if (fieldErrors.username) setFieldErrors((prev) => ({ ...prev, username: undefined }));
-              }}
-              error={fieldErrors.username}
-              leftIcon={<User className="w-4 h-4" />}
-              required
-            />
-
-            <Input
-              label="Password"
-              name="password"
-              type={showPassword ? 'text' : 'password'}
-              autoComplete="current-password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }));
-              }}
-              error={fieldErrors.password}
-              leftIcon={<Lock className="w-4 h-4" />}
-              rightIcon={
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="text-ink-muted hover:text-ink transition-colors cursor-pointer"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              }
-              required
-            />
-
-            <Button type="submit" fullWidth size="lg" isLoading={isSubmitting}>
-              {isSubmitting ? 'Signing in…' : 'Sign In'}
-            </Button>
-          </form>
-
-          <p className="text-[11px] text-ink-muted text-center mt-5">
-            Local development authentication only • Not for production use
-          </p>
-        </Card>
 
         {/* Discreet Collapsible Development Accounts Panel */}
         <Card variant="tinted" padding="sm">

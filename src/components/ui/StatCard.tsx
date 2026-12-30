@@ -37,7 +37,7 @@ export function StatCard({
     return (
       <div
         className={[
-          'group rounded-[16px] sm:rounded-[18px] bg-surface-tinted border border-[#cfe0d8] border-t-2 border-t-gold card-shadow card-shadow-hover p-4 sm:p-4.5',
+          'group rounded-[22px] sm:rounded-[18px] bg-surface-tinted border border-[#cfe0d8] border-t-2 border-t-gold card-shadow card-shadow-hover p-4 sm:p-4.5',
           'flex flex-col justify-between min-h-[108px]',
           className,
         ]
@@ -67,8 +67,8 @@ export function StatCard({
   return (
     <div
       className={[
-        'group rounded-[16px] sm:rounded-[18px] bg-surface border border-border card-shadow card-shadow-hover p-3.5 sm:p-4.5',
-        'flex items-center gap-3 sm:gap-3.5 min-h-[96px] sm:min-h-[108px]',
+        'group rounded-[20px] sm:rounded-[18px] bg-surface border border-border card-shadow card-shadow-hover p-4 sm:p-4.5',
+        'flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-3.5 min-h-[108px]',
         className,
       ]
         .filter(Boolean)

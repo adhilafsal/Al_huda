@@ -13,7 +13,7 @@ import {
 } from '../types/importExport';
 
 const VALID_STATUSES: readonly AccountStatus[] = ['active', 'inactive', 'suspended'];
-const DEFAULT_GROUP = 'General Circle';
+const DEFAULT_GROUP = 'Class 1';
 const USERNAME_RE = /^[a-z0-9._-]{3,32}$/;
 
 /**
@@ -111,13 +111,13 @@ function mapMatrixToRawRows(matrix: string[][]): RawImportRow[] {
   const nameIdx = findCol(['student name', 'full name', 'name']);
   const userIdx = findCol(['username', 'user name']);
   const idIdx = findCol(['student id', 'id']);
-  const groupIdx = findCol(['group', 'study group', 'circle']);
-  const passIdx = findCol(['initial password', 'password']);
+  const groupIdx = findCol(['class', 'group', 'study group', 'circle']);
+  const passIdx = findCol(['password', 'pass', 'initial password']);
   const statusIdx = findCol(['account status', 'status']);
 
-  if (nameIdx === -1 || userIdx === -1 || idIdx === -1 || passIdx === -1) {
+  if (nameIdx === -1 || userIdx === -1 || passIdx === -1) {
     throw new Error(
-      'Missing required column headers. Please use the provided template (Student Name, Username, Student ID, Group, Initial Password, Account Status).',
+      'Missing required column headers. Please use the provided template (Student Name, Username, Password, Class).',
     );
   }
 
@@ -129,7 +129,7 @@ function mapMatrixToRawRows(matrix: string[][]): RawImportRow[] {
       rowNumber: i,
       fullName: String(cells[nameIdx] ?? '').trim(),
       username: String(cells[userIdx] ?? '').trim(),
-      studentId: String(cells[idIdx] ?? '').trim(),
+      studentId: idIdx >= 0 ? String(cells[idIdx] ?? '').trim() : '',
       groupName: groupIdx >= 0 ? String(cells[groupIdx] ?? '').trim() : '',
       initialPassword: String(cells[passIdx] ?? '').trim(),
       accountStatus: statusIdx >= 0 ? String(cells[statusIdx] ?? '').trim() : '',
@@ -218,15 +218,11 @@ export function validateImportRows(
     } else if (!USERNAME_RE.test(normalizedUsername)) {
       errors.push('Invalid username format (3–32 chars, a–z, 0–9, . _ -)');
     }
-    if (!normalizedStudentId) {
-      errors.push('Missing Student ID');
-      missingRequired = true;
-    }
     if (!row.initialPassword.trim()) {
-      errors.push('Missing Initial Password');
+      errors.push('Missing Password');
       missingRequired = true;
     } else if (row.initialPassword.trim().length < 6) {
-      errors.push('Initial Password must be at least 6 characters');
+      errors.push('Password must be at least 6 characters');
     }
     if (missingRequired) missingRequiredCount += 1;
 
@@ -319,6 +315,25 @@ export async function executeBulkStudentImport(params: {
     throw new Error('Unauthorized: Only administrators may run bulk student imports.');
   }
 
+  const existingAccounts = await params.accountService.listAccounts();
+  const usedIds = new Set(
+    existingAccounts
+      .map((a) => a.studentId?.toUpperCase())
+      .filter((id): id is string => Boolean(id)),
+  );
+  const existingById = new Map(existingAccounts.map((a) => [a.id, a]));
+  let nextAutoSeq = existingAccounts.length + 1;
+  const allocateStudentId = (): string => {
+    while (true) {
+      const candidate = `STU-${String(nextAutoSeq).padStart(4, '0')}`;
+      nextAutoSeq += 1;
+      if (!usedIds.has(candidate)) {
+        usedIds.add(candidate);
+        return candidate;
+      }
+    }
+  };
+
   const results: ImportRowResult[] = [];
   let importedCount = 0;
   let updatedCount = 0;
@@ -362,12 +377,15 @@ export async function executeBulkStudentImport(params: {
     if (row.duplicateUsernameInDb || row.duplicateStudentIdInDb) {
       if (row.resolution === 'update' && row.existingAccountId) {
         try {
+          const existingAcc = existingById.get(row.existingAccountId);
+          const resolvedId =
+            row.normalizedStudentId || existingAcc?.studentId || allocateStudentId();
           await params.accountService.updateStudent(
             row.existingAccountId,
             {
               fullName: row.fullName,
               username: row.normalizedUsername,
-              studentId: row.normalizedStudentId,
+              studentId: resolvedId,
               groupName: row.resolvedGroup,
               reason: `Updated via bulk import (${params.fileName})`,
             },
@@ -378,7 +396,7 @@ export async function executeBulkStudentImport(params: {
             rowNumber: row.rowNumber,
             studentName: row.fullName,
             username: row.normalizedUsername,
-            studentId: row.normalizedStudentId,
+            studentId: resolvedId,
             outcome: 'updated',
             message: 'Updated existing student details (progress & Khatms preserved).',
           });
@@ -410,11 +428,13 @@ export async function executeBulkStudentImport(params: {
 
     // New student creation
     try {
+      const assignedId = row.normalizedStudentId || allocateStudentId();
+      usedIds.add(assignedId.toUpperCase());
       await params.accountService.createStudent(
         {
           fullName: row.fullName,
           username: row.normalizedUsername,
-          studentId: row.normalizedStudentId,
+          studentId: assignedId,
           groupName: row.resolvedGroup,
           status: row.resolvedStatus,
           initialPassword: row.initialPassword,
@@ -426,7 +446,7 @@ export async function executeBulkStudentImport(params: {
         rowNumber: row.rowNumber,
         studentName: row.fullName,
         username: row.normalizedUsername,
-        studentId: row.normalizedStudentId,
+        studentId: assignedId,
         outcome: 'imported',
         message: 'Student account created successfully.',
       });
@@ -458,9 +478,9 @@ export async function executeBulkStudentImport(params: {
 }
 
 export const SAMPLE_TEMPLATE_ROWS: string[][] = [
-  ['Bilal Hassan', 'student04', 'STU-0004', 'Fajr Study Group', 'Ramadan!2026', 'active'],
-  ['Zainab Farooq', 'student05', 'STU-0005', 'Evening Circle', 'Ramadan!2026', 'active'],
-  ['Yusuf Kareem', 'student06', 'STU-0006', '', 'Ramadan!2026', 'inactive'],
+  ['Bilal Hassan', 'student04', 'Ramadan!2026', 'Class 1'],
+  ['Zainab Farooq', 'student05', 'Ramadan!2026', 'Class 2'],
+  ['Yusuf Kareem', 'student06', 'Ramadan!2026', 'Class 3'],
 ];
 
 export function buildTemplateWorkbook(): XLSX.WorkBook {
@@ -470,27 +490,23 @@ export function buildTemplateWorkbook(): XLSX.WorkBook {
     ...SAMPLE_TEMPLATE_ROWS,
   ]);
   dataSheet['!cols'] = [
-    { wch: 22 },
-    { wch: 16 },
-    { wch: 14 },
-    { wch: 22 },
+    { wch: 24 },
     { wch: 18 },
-    { wch: 16 },
+    { wch: 18 },
+    { wch: 14 },
   ];
   XLSX.utils.book_append_sheet(wb, dataSheet, 'Students');
 
   const instructionsSheet = XLSX.utils.aoa_to_sheet([
-    ['Tharteel — Quran Completion Campaign — Bulk Student Import Instructions'],
+    ['Huda — Quran Completion Campaign — Bulk Student Import Instructions'],
     [''],
     ['Column', 'Required', 'Notes'],
     ['Student Name', 'Yes', 'Full display name of the student'],
     ['Username', 'Yes', 'Unique, 3–32 chars (a-z, 0-9, ., _, -). Stored lowercase.'],
-    ['Student ID', 'Yes', 'Unique institutional identifier (e.g., STU-0004)'],
-    ['Group', 'Optional', 'Study circle name (defaults to General Circle if blank)'],
-    ['Initial Password', 'Yes', 'Minimum 6 characters (development mock auth only)'],
-    ['Account Status', 'Optional', 'active, inactive, or suspended (defaults to active)'],
+    ['Password', 'Yes', 'Minimum 6 characters'],
+    ['Class', 'Yes', 'Class 1 to Class 10 (defaults to Class 1 if blank)'],
     [''],
-    ['Security Notice', '', 'Never share real production passwords in spreadsheets.'],
+    ['Security Notice', '', 'Student ID is generated automatically and accounts default to active. Never share real production passwords in spreadsheets.'],
   ]);
   instructionsSheet['!cols'] = [{ wch: 22 }, { wch: 12 }, { wch: 58 }];
   XLSX.utils.book_append_sheet(wb, instructionsSheet, 'Instructions');

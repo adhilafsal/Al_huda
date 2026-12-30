@@ -22,9 +22,29 @@ import { readStorage, writeStorage } from '../storage';
 const ACCOUNTS_KEY = 'dev_accounts';
 const ACCOUNT_AUDIT_KEY = 'dev_account_audit_logs';
 
+const LEGACY_CLASS_MAP: Record<string, string> = {
+  'Al-Huda Youth Circle': 'Class 1',
+  'Evening Circle': 'Class 2',
+  'Fajr Study Group': 'Class 3',
+};
+
 export function loadDevAccountRecords(): DevAccountRecord[] {
   const saved = readStorage<DevAccountRecord[] | null>(ACCOUNTS_KEY, null);
-  return saved ? saved.map((r) => ({ ...r })) : INITIAL_DEV_ACCOUNTS.map((r) => ({ ...r }));
+  if (!saved) {
+    return INITIAL_DEV_ACCOUNTS.map((r) => ({ ...r }));
+  }
+  let migrated = false;
+  const normalized = saved.map((r) => {
+    if (r.role === 'student' && LEGACY_CLASS_MAP[r.groupName]) {
+      migrated = true;
+      return { ...r, groupName: LEGACY_CLASS_MAP[r.groupName] };
+    }
+    return { ...r };
+  });
+  if (migrated) {
+    writeStorage(ACCOUNTS_KEY, normalized);
+  }
+  return normalized;
 }
 
 export function saveDevAccountRecords(records: DevAccountRecord[]): void {

@@ -17,9 +17,9 @@ const variantClasses: Record<CardVariant, string> = {
 
 const paddingClasses: Record<CardPadding, string> = {
   none: '',
-  sm: 'p-3.5 sm:p-4',
-  md: 'p-4 sm:p-5',
-  lg: 'p-4.5 sm:p-6',
+  sm: 'p-4 sm:p-4',
+  md: 'p-4.5 sm:p-5',
+  lg: 'p-5 sm:p-6',
 };
 
 export function Card({
@@ -33,7 +33,7 @@ export function Card({
   return (
     <div
       className={[
-        'rounded-[16px] sm:rounded-[18px]',
+        'rounded-[22px] sm:rounded-[18px]',
         variantClasses[variant],
         paddingClasses[padding],
         interactive ? 'card-shadow-hover cursor-pointer' : '',

@@ -311,7 +311,7 @@ export function AdminStudentsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Student Management"
-        subtitle="Darul Hasanath · Manage student accounts, study groups, access status, and password resets"
+        subtitle="Darul Hasanath · Manage student accounts, classes, access status, and password resets"
         actions={
           <>
             <Button
@@ -451,10 +451,10 @@ export function AdminStudentsPage() {
             <select
               value={bulkGroupTarget}
               onChange={(e) => setBulkGroupTarget(e.target.value)}
-              aria-label="Target group for bulk assignment"
+              aria-label="Target class for bulk assignment"
               className="h-8 rounded-[9px] border border-border-strong bg-surface px-2.5 text-xs text-ink"
             >
-              <option value="">Choose group…</option>
+              <option value="">Choose class…</option>
               {groups
                 .filter((g) => g.status === 'active')
                 .map((g) => (
@@ -476,7 +476,7 @@ export function AdminStudentsPage() {
               variant="outline"
               onClick={() => setConfirmBulkGroup('')}
             >
-              Remove Group
+              Remove Class
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())}>
               Clear
@@ -490,7 +490,7 @@ export function AdminStudentsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <Input
             label="Search Students"
-            placeholder="Name, username, ID, or group…"
+            placeholder="Name, username, ID, or class…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             leftIcon={<Search className="w-3.5 h-3.5" />}
@@ -507,11 +507,11 @@ export function AdminStudentsPage() {
             ]}
           />
           <Select
-            label="Study Group"
+            label="Class"
             value={groupFilter}
             onChange={(e) => setGroupFilter(e.target.value)}
             options={[
-              { value: 'all', label: 'All Groups' },
+              { value: 'all', label: 'All Classes' },
               ...existingGroups.map((g) => ({ value: g, label: g })),
             ]}
           />
@@ -570,7 +570,7 @@ export function AdminStudentsPage() {
                     />
                   </th>
                   <th className="py-3 px-4">Student</th>
-                  <th className="py-3 px-4">Student ID & Group</th>
+                  <th className="py-3 px-4">Student ID & Class</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Khatms</th>
                   <th className="py-3 px-4">Partial Progress</th>
@@ -819,7 +819,7 @@ export function AdminStudentsPage() {
               {[
                 ['Institution', 'Darul Hasanath'],
                 ['Student ID', detailsStudent.studentId ?? '—'],
-                ['Group', detailsStudent.groupName || 'Unassigned'],
+                ['Class', detailsStudent.groupName || 'Unassigned'],
                 ['Role', detailsStudent.role],
                 ['Status', detailsStudent.status],
                 ['Registered', new Date(detailsStudent.createdAt).toLocaleString()],
@@ -851,7 +851,7 @@ export function AdminStudentsPage() {
         >
           <div className="bg-surface border border-border rounded-[18px] card-shadow w-full max-w-md p-6 space-y-4">
             <h3 className="text-base font-bold text-ink">
-              {confirmBulkGroup ? `Assign to "${confirmBulkGroup}"` : 'Remove Group Assignment'}
+              {confirmBulkGroup ? `Assign to "${confirmBulkGroup}"` : 'Remove Class Assignment'}
             </h3>
             <p className="text-xs text-ink-secondary leading-relaxed">
               Apply this change to <strong>{selectedIds.size}</strong> selected student(s)? All

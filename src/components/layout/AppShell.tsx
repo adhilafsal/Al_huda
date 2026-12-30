@@ -13,6 +13,7 @@ import {
   PenLine,
   Settings,
   Shield,
+  Sparkles,
   Trophy,
   User,
   Users,
@@ -43,8 +44,9 @@ const studentNavLinks: NavItem[] = [
 const adminNavLinks: NavItem[] = [
   { to: '/admin', label: 'Dashboard', end: true, icon: LayoutDashboard },
   { to: '/admin/students', label: 'Students', icon: Users },
-  { to: '/admin/groups', label: 'Groups', icon: FolderKanban },
+  { to: '/admin/groups', label: 'Classes', icon: FolderKanban },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+  { to: '/admin/poster', label: 'Poster', icon: Sparkles },
   { to: '/admin/records', label: 'Records', icon: ClipboardList },
   { to: '/admin/competition', label: 'Competition', icon: Trophy },
 ];
@@ -75,6 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       : adminNavLinks
     : studentNavLinks;
 
+  const logoSrc = '/images/huda-logo-dark.png';
   const homeRoute = user ? getHomeRouteForRole(user.role) : '/login';
 
   const toggleCollapsed = () => {
@@ -214,18 +217,22 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           <Link
             to={homeRoute}
-            title="Tharteel — Quran Completion Campaign"
+            title="Huda — Quran Completion Campaign"
             className="flex items-center gap-2.5 min-w-0 group"
           >
             <img
-              src="/images/tharteel-logo.jpg"
-              alt="Tharteel — Quran Completion Campaign"
-              className="w-9 h-9 rounded-[10px] object-cover border border-gold-border bg-[#fbf8f2] shrink-0 transition-transform duration-150 group-hover:scale-[1.04]"
+              src={logoSrc}
+              alt="Huda — Quran Completion Campaign"
+              className={
+                collapsed
+                  ? 'h-8 w-auto max-w-[44px] object-contain shrink-0 transition-transform duration-150 group-hover:scale-[1.04]'
+                  : 'h-9 w-auto max-w-[100px] object-contain shrink-0 transition-transform duration-150 group-hover:scale-[1.04]'
+              }
             />
             {!collapsed && (
               <div className="leading-tight min-w-0">
                 <div className="text-[15px] font-bold tracking-[-0.02em] text-primary truncate">
-                  Tharteel
+                  Huda
                 </div>
                 <div className="text-[10px] font-medium text-ink-muted truncate">
                   {isAdminSpace ? 'Campaign Admin' : 'Quran Campaign'}
@@ -308,31 +315,28 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      {/* Mobile / Tablet Navigation Drawer (< lg) */}
+      {/* Mobile / Tablet Navigation Drawer (< lg) — opens from top-right button */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div className="fixed inset-0 z-50 lg:hidden flex justify-end" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div
-            className="fixed inset-0 bg-[#0e2a21]/45 backdrop-blur-[2px] animate-backdrop-enter"
+            className="fixed inset-0 bg-[#0e2a21]/45 backdrop-blur-[3px] animate-backdrop-enter"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="relative z-10 w-[276px] max-w-[85vw] h-full bg-surface border-r border-border flex flex-col shadow-2xl animate-drawer-enter">
-            <div className="h-16 px-4 flex items-center justify-between border-b border-border/80 shrink-0">
+          <aside className="relative z-10 w-[290px] max-w-[86vw] h-full bg-surface border-l border-border flex flex-col shadow-2xl animate-drawer-enter-right pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+            <div className="h-[68px] px-4 flex items-center justify-between border-b border-border/80 shrink-0">
               <Link
                 to={homeRoute}
                 onClick={() => setDrawerOpen(false)}
                 className="flex items-center gap-2.5 min-w-0"
               >
                 <img
-                  src="/images/tharteel-logo.jpg"
-                  alt="Tharteel — Quran Completion Campaign"
-                  className="w-9 h-9 rounded-[10px] object-cover border border-gold-border bg-[#fbf8f2] shrink-0"
+                  src={logoSrc}
+                  alt="Huda"
+                  className="h-9 w-auto max-w-[100px] object-contain shrink-0"
                 />
                 <div className="leading-tight min-w-0">
-                  <div className="text-[15px] font-bold tracking-[-0.02em] text-primary truncate">
-                    Tharteel
-                  </div>
-                  <div className="text-[10px] font-medium text-ink-muted truncate">
-                    Quran Completion Campaign
+                  <div className="text-[16px] font-bold tracking-[-0.02em] text-primary truncate">
+                    Huda
                   </div>
                 </div>
               </Link>
@@ -340,28 +344,28 @@ export function AppShell({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close navigation menu"
-                className="w-9 h-9 rounded-[10px] flex items-center justify-center text-ink-secondary hover:bg-surface-hover hover:text-ink transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-[13px] bg-surface-inset border border-border/70 flex items-center justify-center text-ink-secondary hover:bg-surface-hover hover:text-ink transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Mobile navigation">
+            <nav className="flex-1 overflow-y-auto px-3.5 py-4" aria-label="Mobile navigation">
               <div className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted/85">
                 {isAdminSpace ? 'Administration' : 'Menu'}
               </div>
               {renderNavItems(false, () => setDrawerOpen(false))}
             </nav>
 
-            <div className="border-t border-border/80 p-3 space-y-2 shrink-0">
+            <div className="border-t border-border/80 p-3.5 space-y-2.5 shrink-0">
               {user && (
-                <div className="flex items-center gap-2.5 rounded-[12px] bg-surface-inset border border-border/70 px-3 py-2.5">
-                  <span className="w-8 h-8 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-3 rounded-[16px] bg-surface-inset border border-border/70 px-3.5 py-3">
+                  <span className="w-9 h-9 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center shrink-0">
                     {user.avatarInitials}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold text-ink truncate">{user.fullName}</div>
-                    <div className="text-[10.5px] text-ink-muted truncate">
+                    <div className="text-[13px] font-semibold text-ink truncate">{user.fullName}</div>
+                    <div className="text-[11px] text-ink-muted truncate">
                       @{user.username} · {ROLE_LABELS[user.role]}
                     </div>
                   </div>
@@ -370,7 +374,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => void handleLogout()}
-                className="w-full min-h-[42px] px-3.5 rounded-[10px] text-sm font-medium text-accent-danger hover:bg-accent-danger-soft flex items-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full min-h-[46px] px-4 rounded-[14px] text-sm font-semibold text-accent-danger bg-accent-danger-soft/60 hover:bg-accent-danger-soft flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Sign Out</span>
@@ -380,47 +384,39 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      {/* Right Column: Top Utility Bar + Main Content + Footer */}
+      {/* Right Column: Floating Mobile Top Bar / Desktop Utility Bar + Main Content + Footer */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-20 h-16 bg-canvas/90 backdrop-blur-md border-b border-border/80">
-          <div className="max-w-[1280px] mx-auto h-full px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                aria-label="Open navigation menu"
-                aria-expanded={drawerOpen}
-                className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-[10px] bg-surface border border-border text-ink-secondary hover:text-primary hover:border-primary/40 transition-colors cursor-pointer shrink-0"
-              >
-                <Menu className="w-5 h-5" />
-              </button>
+        <header className="sticky top-0 z-20 pt-[env(safe-area-inset-top)] bg-canvas/85 lg:bg-canvas/90 backdrop-blur-md lg:border-b border-border/80">
+          <div className="max-w-[1280px] mx-auto h-[64px] lg:h-16 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+            {/* Mobile: Floating rounded logo badge on left */}
+            <Link
+              to={homeRoute}
+              aria-label="Huda Home"
+              className="flex lg:hidden items-center justify-center h-11 px-3 rounded-[14px] bg-surface/95 border border-border/85 shadow-[0_2px_10px_-2px_rgba(14,42,33,0.12)] active:scale-95 transition-transform shrink-0"
+            >
+              <img
+                src={logoSrc}
+                alt="Huda"
+                className="h-7 w-auto max-w-[96px] object-contain"
+              />
+            </Link>
 
-              <Link to={homeRoute} className="flex lg:hidden items-center gap-2 min-w-0">
-                <img
-                  src="/images/tharteel-logo.jpg"
-                  alt="Tharteel"
-                  className="w-8 h-8 rounded-[9px] object-cover border border-gold-border bg-[#fbf8f2] shrink-0"
-                />
-                <div className="leading-tight min-w-0">
-                  <div className="text-sm font-bold text-primary truncate">Tharteel</div>
-                  <div className="text-[10px] text-ink-muted hidden sm:block truncate">
-                    Quran Completion Campaign
-                  </div>
-                </div>
-              </Link>
+            {/* Mobile: Floating rounded hamburger button on right */}
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={drawerOpen}
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-[14px] bg-surface/95 border border-border/85 shadow-[0_2px_10px_-2px_rgba(14,42,33,0.10)] text-ink hover:text-primary active:scale-95 transition-all cursor-pointer shrink-0"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
 
-              <div className="hidden lg:flex items-center gap-2 text-xs text-ink-muted min-w-0">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
-                <span className="font-medium text-ink-secondary truncate">
-                  {isAdminSpace
-                    ? 'Darul Hasanath · Campaign Administration'
-                    : 'Tharteel · Quran Completion Campaign'}
-                </span>
-              </div>
-            </div>
+            {/* Desktop spacer to keep profile menu right-aligned */}
+            <div className="hidden lg:block flex-1" />
 
             {user && (
-              <div className="relative shrink-0" ref={menuRef}>
+              <div className="relative hidden lg:block shrink-0" ref={menuRef}>
                 <button
                   type="button"
                   onClick={() => setMenuOpen((prev) => !prev)}
@@ -528,7 +524,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 max-w-[1280px] w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-7 lg:py-8 min-w-0">
+        <main className="flex-1 max-w-[1280px] w-full mx-auto px-3 sm:px-6 lg:px-8 pt-1.5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:py-6 lg:py-8 min-w-0">
           <div key={location.pathname} className="animate-page-enter">
             {children}
           </div>
@@ -537,7 +533,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <footer className="border-t border-border/80 py-4 sm:py-5 px-3.5 sm:px-6 lg:px-8">
           <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[11px] sm:text-xs text-ink-muted">
             <span className="font-medium text-ink-secondary">
-              Tharteel — Quran Completion Campaign
+              Huda — Quran Completion Campaign
             </span>
             <span>Darul Hasanath · Local Development Preview</span>
           </div>

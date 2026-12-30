@@ -9,7 +9,6 @@ import { useRecitation } from '../../../context/RecitationContext';
 import { computeStudentSequentialProgress } from '../../progress/utils/sequentialKhatmEngine';
 import { recitationRecordService } from '../../recitation/services';
 import {
-  ContinueReading,
   JuzSelector,
   QuranReader,
   QuranToolbar,
@@ -57,11 +56,6 @@ export function QuranReaderPage() {
   const [rangeAnchor, setRangeAnchor] = useState<number | null>(null);
   const [rangeEnd, setRangeEnd] = useState<number | null>(null);
 
-  const [lastOpened, setLastOpened] = useState<LastOpenedPosition | null>(() =>
-    readerPreferencesService.getLastOpenedPosition(userId),
-  );
-  const [showContinueBanner, setShowContinueBanner] = useState<boolean>(true);
-
   // Sync URL query params (e.g., ?surah=2&ayah=255 or ?juz=30 or ?page=604)
   useEffect(() => {
     const paramSurah = Number(searchParams.get('surah'));
@@ -72,15 +66,12 @@ export function QuranReaderPage() {
     if (paramJuz >= 1 && paramJuz <= TOTAL_JUZS) {
       setMode('juz');
       setJuzNumber(paramJuz);
-      setShowContinueBanner(false);
     } else if (paramPage >= 1 && paramPage <= TOTAL_PAGES) {
       setMode('page');
       setPageNumber(paramPage);
-      setShowContinueBanner(false);
     } else if (paramSurah >= 1 && paramSurah <= TOTAL_SURAHS) {
       setMode('surah');
       setSurahNumber(paramSurah);
-      setShowContinueBanner(false);
       if (paramAyah >= 1) {
         setHighlightedKey(`${paramSurah}:${paramAyah}`);
       }
@@ -124,7 +115,6 @@ export function QuranReaderPage() {
       updatedAt: new Date().toISOString(),
     };
     readerPreferencesService.saveLastOpenedPosition(userId, nextPos);
-    setLastOpened(nextPos);
   }, [engine, activeAyahs, mode, userId]);
 
   // Scroll to highlighted ayah after navigation
@@ -176,7 +166,6 @@ export function QuranReaderPage() {
     setHighlightedKey(`${sNum}:${aNum}`);
     setShowIndex(false);
     setShowBookmarksPanel(false);
-    setShowContinueBanner(false);
     setRangeAnchor(null);
     setRangeEnd(null);
   };
@@ -294,22 +283,6 @@ export function QuranReaderPage() {
         }
       />
 
-      {/* Continue Reading Banner (shown when returning) */}
-      {showContinueBanner && lastOpened && engine && (
-        <ContinueReading
-          lastOpened={lastOpened}
-          surah={surahMap.get(lastOpened.surahNumber)}
-          onContinue={() => {
-            setMode(lastOpened.mode);
-            if (lastOpened.mode === 'juz') setJuzNumber(lastOpened.juz);
-            else if (lastOpened.mode === 'page') setPageNumber(lastOpened.page);
-            else setSurahNumber(lastOpened.surahNumber);
-            setHighlightedKey(`${lastOpened.surahNumber}:${lastOpened.ayahNumber}`);
-            setShowContinueBanner(false);
-          }}
-        />
-      )}
-
       {/* Main Toolbar */}
       <QuranToolbar
         mode={mode}
@@ -418,7 +391,6 @@ export function QuranReaderPage() {
                 setJuzNumber(num);
                 setHighlightedKey(null);
                 setShowIndex(false);
-                setShowContinueBanner(false);
               }}
             />
           )}

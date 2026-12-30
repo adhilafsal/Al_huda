@@ -5,7 +5,6 @@ import {
   Badge,
   Button,
   Card,
-  CardDescription,
   CardHeader,
   CardTitle,
   ProgressBar,
@@ -49,10 +48,6 @@ export function DailyTargetSection({ summary }: DailyTargetSectionProps) {
           <h2 className="text-[19px] font-bold tracking-[-0.02em] text-ink">
             Today&apos;s Quran Reading
           </h2>
-          <p className="text-xs text-ink-muted mt-0.5 tabular-nums">
-            {summary.todayDate} ({summary.timeZone}) · 1 full Khatm in {summary.daysPerKhatm} days at{' '}
-            {summary.dailyTarget} Juz/day
-          </p>
         </div>
         <Badge variant={STATUS_BADGE_VARIANT[today.status]}>
           {DAILY_TARGET_STATUS_LABELS[today.status]}
@@ -190,12 +185,7 @@ export function DailyTargetSection({ summary }: DailyTargetSectionProps) {
       {/* Daily Reading History */}
       <Card padding="lg" className="space-y-3">
         <CardHeader className="mb-0">
-          <div>
-            <CardTitle className="text-base">Daily Reading History</CardTitle>
-            <CardDescription>
-              All previous reading days are preserved permanently from verified submissions.
-            </CardDescription>
-          </div>
+          <CardTitle className="text-base">Daily Reading History</CardTitle>
           {summary.history.length > 7 && (
             <Button
               size="sm"
@@ -212,47 +202,84 @@ export function DailyTargetSection({ summary }: DailyTargetSectionProps) {
             Your daily reading history will appear here after your first recitation submission.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-border text-ink-muted">
-                <tr>
-                  <th className="py-2 pr-3 font-semibold">Date</th>
-                  <th className="py-2 pr-3 font-semibold">Juz Read</th>
-                  <th className="py-2 pr-3 font-semibold">Full Juz Completed</th>
-                  <th className="py-2 pr-3 font-semibold">Ayahs</th>
-                  <th className="py-2 pr-3 font-semibold">Range</th>
-                  <th className="py-2 font-semibold text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/70">
-                {displayedHistory.map((day) => (
-                  <tr key={day.date}>
-                    <td className="py-2.5 pr-3 font-semibold text-ink tabular-nums whitespace-nowrap">
-                      {day.date}
-                    </td>
-                    <td className="py-2.5 pr-3 tabular-nums whitespace-nowrap">
-                      <span className="font-semibold text-primary">{day.juzReadToday}</span>
-                      <span className="text-ink-muted"> / {day.dailyTarget}</span>
-                    </td>
-                    <td className="py-2.5 pr-3 tabular-nums">{day.completedJuzs}</td>
-                    <td className="py-2.5 pr-3 tabular-nums">
-                      {day.totalAyahsRecited.toLocaleString()}
-                    </td>
-                    <td className="py-2.5 pr-3 text-ink-muted tabular-nums whitespace-nowrap">
+          <>
+            {/* Mobile card list (no horizontal table scrolling) */}
+            <div className="sm:hidden space-y-2.5">
+              {displayedHistory.map((day) => (
+                <div
+                  key={day.date}
+                  className="rounded-[14px] bg-surface-inset border border-border/70 p-3.5 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-ink tabular-nums">{day.date}</span>
+                    <Badge variant={STATUS_BADGE_VARIANT[day.status]}>
+                      {DAILY_TARGET_STATUS_LABELS[day.status]}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between text-xs tabular-nums">
+                    <span>
+                      <span className="font-bold text-primary">{day.juzReadToday}</span>
+                      <span className="text-ink-muted"> / {day.dailyTarget} Juz</span>
+                    </span>
+                    <span className="text-ink-muted">
+                      {day.totalAyahsRecited.toLocaleString()} ayahs
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-ink-muted tabular-nums">
+                    <span>{day.completedJuzs} full Juz completed</span>
+                    <span>
                       {day.firstPosition && day.lastPosition
                         ? `${day.firstPosition.surah}:${day.firstPosition.ayah} → ${day.lastPosition.surah}:${day.lastPosition.ayah}`
                         : '—'}
-                    </td>
-                    <td className="py-2.5 text-right whitespace-nowrap">
-                      <Badge variant={STATUS_BADGE_VARIANT[day.status]}>
-                        {DAILY_TARGET_STATUS_LABELS[day.status]}
-                      </Badge>
-                    </td>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-border text-ink-muted">
+                  <tr>
+                    <th className="py-2 pr-3 font-semibold">Date</th>
+                    <th className="py-2 pr-3 font-semibold">Juz Read</th>
+                    <th className="py-2 pr-3 font-semibold">Full Juz Completed</th>
+                    <th className="py-2 pr-3 font-semibold">Ayahs</th>
+                    <th className="py-2 pr-3 font-semibold">Range</th>
+                    <th className="py-2 font-semibold text-right">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-border/70">
+                  {displayedHistory.map((day) => (
+                    <tr key={day.date}>
+                      <td className="py-2.5 pr-3 font-semibold text-ink tabular-nums whitespace-nowrap">
+                        {day.date}
+                      </td>
+                      <td className="py-2.5 pr-3 tabular-nums whitespace-nowrap">
+                        <span className="font-semibold text-primary">{day.juzReadToday}</span>
+                        <span className="text-ink-muted"> / {day.dailyTarget}</span>
+                      </td>
+                      <td className="py-2.5 pr-3 tabular-nums">{day.completedJuzs}</td>
+                      <td className="py-2.5 pr-3 tabular-nums">
+                        {day.totalAyahsRecited.toLocaleString()}
+                      </td>
+                      <td className="py-2.5 pr-3 text-ink-muted tabular-nums whitespace-nowrap">
+                        {day.firstPosition && day.lastPosition
+                          ? `${day.firstPosition.surah}:${day.firstPosition.ayah} → ${day.lastPosition.surah}:${day.lastPosition.ayah}`
+                          : '—'}
+                      </td>
+                      <td className="py-2.5 text-right whitespace-nowrap">
+                        <Badge variant={STATUS_BADGE_VARIANT[day.status]}>
+                          {DAILY_TARGET_STATUS_LABELS[day.status]}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Card>
     </section>

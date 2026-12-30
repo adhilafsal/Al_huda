@@ -3,10 +3,8 @@ import type { AccountStatus } from '../../../types';
 export const IMPORT_TEMPLATE_HEADERS = [
   'Student Name',
   'Username',
-  'Student ID',
-  'Group',
-  'Initial Password',
-  'Account Status',
+  'Password',
+  'Class',
 ] as const;
 
 export const EXPORT_HEADERS = [

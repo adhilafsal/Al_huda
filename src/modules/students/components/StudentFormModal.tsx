@@ -1,6 +1,7 @@
 import { Eye, EyeOff, Save, UserPlus, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button, Input, Select } from '../../../components/ui';
+import { CLASS_NAMES, compareClassNames } from '../../groups/services/groupService';
 import type {
   AccountStatus,
   CreateStudentInput,
@@ -28,8 +29,12 @@ export function StudentFormModal({
   const [fullName, setFullName] = useState(initialStudent?.fullName ?? '');
   const [username, setUsername] = useState(initialStudent?.username ?? '');
   const [studentId, setStudentId] = useState(initialStudent?.studentId ?? '');
+  const classOptions = Array.from(
+    new Set([...CLASS_NAMES, ...existingGroups.filter(Boolean), initialStudent?.groupName ?? ''].filter(Boolean)),
+  ).sort(compareClassNames);
+
   const [groupName, setGroupName] = useState(
-    initialStudent?.groupName ?? existingGroups[0] ?? 'Al-Huda Youth Circle',
+    initialStudent?.groupName ?? classOptions[0] ?? 'Class 1',
   );
   const [status, setStatus] = useState<AccountStatus>(initialStudent?.status ?? 'active');
   const [initialPassword, setInitialPassword] = useState('');
@@ -135,19 +140,13 @@ export function StudentFormModal({
             />
           </div>
 
-          <Input
-            label="Study Group"
-            placeholder="e.g., Al-Huda Youth Circle"
-            list="student-group-suggestions"
+          <Select
+            label="Class"
             value={groupName}
             onChange={(e) => setGroupName(e.target.value)}
+            options={classOptions.map((c) => ({ value: c, label: c }))}
             required
           />
-          <datalist id="student-group-suggestions">
-            {existingGroups.map((g) => (
-              <option key={g} value={g} />
-            ))}
-          </datalist>
 
           {mode === 'create' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

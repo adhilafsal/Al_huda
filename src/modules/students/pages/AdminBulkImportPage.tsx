@@ -305,10 +305,8 @@ export function AdminBulkImportPage() {
             {[
               ['Student Name', 'Required'],
               ['Username', 'Required (unique, 3–32 chars)'],
-              ['Student ID', 'Required (unique)'],
-              ['Group', 'Optional (defaults to General Circle)'],
-              ['Initial Password', 'Required (min 6 chars, dev mock)'],
-              ['Account Status', 'Optional (active / inactive / suspended)'],
+              ['Password', 'Required (min 6 chars)'],
+              ['Class', 'Class 1 to Class 10 (defaults to Class 1)'],
             ].map(([col, rule]) => (
               <div key={col} className="flex justify-between gap-2 border-b border-[#cfe0d8] pb-1 last:border-b-0">
                 <span className="font-semibold text-ink">{col}</span>
@@ -404,9 +402,8 @@ export function AdminBulkImportPage() {
                     <th className="py-2.5 px-3">#</th>
                     <th className="py-2.5 px-3">Student Name</th>
                     <th className="py-2.5 px-3">Username</th>
-                    <th className="py-2.5 px-3">Student ID</th>
-                    <th className="py-2.5 px-3">Group</th>
-                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3">Password</th>
+                    <th className="py-2.5 px-3">Class</th>
                     <th className="py-2.5 px-3">Validation & Action</th>
                   </tr>
                 </thead>
@@ -427,39 +424,33 @@ export function AdminBulkImportPage() {
                         <input
                           value={row.fullName}
                           onChange={(e) => updateRawCell(row.rowNumber, 'fullName', e.target.value)}
-                          className="w-36 h-8 rounded-[7px] border border-border-strong bg-surface px-2 text-xs"
+                          className="w-40 h-8 rounded-[7px] border border-border-strong bg-surface px-2 text-xs"
                         />
                       </td>
                       <td className="py-2 px-3">
                         <input
                           value={row.username}
                           onChange={(e) => updateRawCell(row.rowNumber, 'username', e.target.value)}
-                          className="w-28 h-8 rounded-[7px] border border-border-strong bg-surface px-2 text-xs"
+                          className="w-32 h-8 rounded-[7px] border border-border-strong bg-surface px-2 text-xs"
                         />
                       </td>
                       <td className="py-2 px-3">
                         <input
-                          value={row.studentId}
-                          onChange={(e) => updateRawCell(row.rowNumber, 'studentId', e.target.value)}
-                          className="w-24 h-8 rounded-[7px] border border-border-strong bg-surface px-2 text-xs font-mono"
+                          type="password"
+                          value={row.initialPassword}
+                          onChange={(e) =>
+                            updateRawCell(row.rowNumber, 'initialPassword', e.target.value)
+                          }
+                          placeholder="Min 6 chars"
+                          className="w-32 h-8 rounded-[7px] border border-border-strong bg-surface px-2 text-xs"
                         />
                       </td>
                       <td className="py-2 px-3">
                         <input
                           value={row.groupName}
                           onChange={(e) => updateRawCell(row.rowNumber, 'groupName', e.target.value)}
-                          placeholder="General Circle"
-                          className="w-32 h-8 rounded-[7px] border border-border-strong bg-surface px-2 text-xs"
-                        />
-                      </td>
-                      <td className="py-2 px-3">
-                        <input
-                          value={row.accountStatus}
-                          onChange={(e) =>
-                            updateRawCell(row.rowNumber, 'accountStatus', e.target.value)
-                          }
-                          placeholder="active"
-                          className="w-24 h-8 rounded-[7px] border border-border-strong bg-surface px-2 text-xs"
+                          placeholder="Class 1"
+                          className="w-28 h-8 rounded-[7px] border border-border-strong bg-surface px-2 text-xs"
                         />
                       </td>
                       <td className="py-2 px-3 space-y-1 min-w-[200px]">

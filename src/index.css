@@ -158,6 +158,21 @@
   font-family: var(--font-arabic);
 }
 
+.font-editorial {
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .font-quran {
   font-family: 'Amiri Quran', 'Amiri', 'Traditional Arabic', Georgia, serif;
   direction: rtl;
@@ -235,6 +250,15 @@
   }
 }
 
+@keyframes tharteel-drawer-enter-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
 @keyframes tharteel-backdrop-enter {
   from {
     opacity: 0;
@@ -258,6 +282,10 @@
 
 .animate-drawer-enter {
   animation: tharteel-drawer-enter var(--transition-base) both;
+}
+
+.animate-drawer-enter-right {
+  animation: tharteel-drawer-enter-right var(--transition-base) both;
 }
 
 .animate-backdrop-enter {
